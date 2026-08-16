@@ -3,20 +3,28 @@ import SwiftUI
 struct PerformView: View {
     @EnvironmentObject private var appModel: AppModel
     @State private var showSettings = false
-    @State private var isLiveMode = false
     @State private var showAddSound = false
 
     private let gridSpacing: CGFloat = 3
     private let horizontalPadding: CGFloat = 6
+    private let wheelColumnWidth: CGFloat = 80
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 6) {
-                liveModeButton
                 LiveSetToolbar { showAddSound = true }
                 compactStatusBar
-                performancePanel
-                favoritePadsGrid
+
+                HStack(spacing: 8) {
+                    synthControlsColumn
+                        .frame(width: wheelColumnWidth)
+
+                    favoritePadsGrid
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+                .frame(maxHeight: .infinity)
+
+                voiceVolumeStrip
             }
             .padding(.horizontal, horizontalPadding)
             .padding(.bottom, 4)
@@ -36,45 +44,69 @@ struct PerformView: View {
             .sheet(isPresented: $showAddSound) {
                 AddSoundSheet().environmentObject(appModel)
             }
-            .fullScreenCover(isPresented: $isLiveMode) {
-                LiveModeView()
-                    .environmentObject(appModel)
-            }
-            .onChange(of: isLiveMode) { _, isLive in
-                if isLive {
-                    IdleTimerController.preventSleep()
-                } else {
-                    IdleTimerController.allowSleep()
-                }
-            }
+            .keepScreenAwake()
         }
     }
 
-    private var liveModeButton: some View {
-        Button { isLiveMode = true } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "lightbulb.fill")
-                    .font(.title2.weight(.semibold))
+    private var synthControlsColumn: some View {
+        VStack(spacing: 8) {
+            SynthWheelControl(
+                title: "Mod",
+                value: Binding(
+                    get: { appModel.instrumentRouter.modulation },
+                    set: { appModel.setModulation($0) }
+                ),
+                prominent: true
+            )
+            .frame(maxHeight: .infinity)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Live Mode")
-                        .font(.headline)
-                    Text("Fullscreen · Landscape · Pitch & Mod wheels")
-                        .font(.caption)
-                        .opacity(0.9)
-                }
+            SynthWheelControl(
+                title: "Pitch",
+                value: Binding(
+                    get: { (appModel.instrumentRouter.pitchBend + 1) / 2 },
+                    set: { appModel.setPitchBend($0 * 2 - 1) }
+                ),
+                centerSnap: true,
+                prominent: true
+            )
+            .frame(maxHeight: .infinity)
 
-                Spacer(minLength: 0)
-
-                Image(systemName: "arrow.up.left.and.arrow.down.right")
-                    .font(.title2)
-            }
-            .foregroundStyle(.white)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            TransposeControl(
+                semitones: Binding(
+                    get: { appModel.settings.transposeSemitones },
+                    set: { appModel.updateTransposeSemitones($0) }
+                )
+            )
+            .padding(.horizontal, 2)
         }
-        .buttonStyle(.plain)
+    }
+
+    private var voiceVolumeStrip: some View {
+        Group {
+            if case .bundled(let pad) = appModel.instrumentRouter.selectedInstrument, pad.isLayered {
+                LayerVolumeControls(layeredPad: pad)
+            } else {
+                HStack(spacing: 8) {
+                    Text("Vol")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, alignment: .leading)
+
+                    Slider(
+                        value: Binding(
+                            get: { appModel.selectedInstrumentVolume },
+                            set: { appModel.setSelectedInstrumentVolume($0) }
+                        ),
+                        in: 0...1
+                    )
+                    .tint(AppTheme.accent)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background(AppTheme.cardBackground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private var compactStatusBar: some View {
@@ -99,76 +131,12 @@ struct PerformView: View {
         .padding(.vertical, 4)
     }
 
-    private var performancePanel: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 10) {
-                SynthWheelControl(
-                    title: "Mod",
-                    value: Binding(
-                        get: { appModel.instrumentRouter.modulation },
-                        set: { appModel.setModulation($0) }
-                    )
-                )
-                .frame(maxWidth: .infinity)
-
-                SynthWheelControl(
-                    title: "Pitch",
-                    value: Binding(
-                        get: { (appModel.instrumentRouter.pitchBend + 1) / 2 },
-                        set: { appModel.setPitchBend($0 * 2 - 1) }
-                    ),
-                    centerSnap: true
-                )
-                .frame(maxWidth: .infinity)
-            }
-            .frame(height: 132)
-
-            Group {
-                if case .bundled(let pad) = appModel.instrumentRouter.selectedInstrument, pad.isLayered {
-                    LayerVolumeControls(layeredPad: pad)
-                } else {
-                    HStack(spacing: 6) {
-                        Text("Voice")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 36, alignment: .leading)
-
-                        Slider(
-                            value: Binding(
-                                get: { appModel.selectedInstrumentVolume },
-                                set: { appModel.setSelectedInstrumentVolume($0) }
-                            ),
-                            in: 0...1
-                        )
-                        .tint(AppTheme.accent)
-
-                        Text("\(Int(appModel.selectedInstrumentVolume * 100))")
-                            .font(.caption2.monospacedDigit())
-                            .foregroundStyle(.secondary)
-                            .frame(width: 24, alignment: .trailing)
-                    }
-                    .frame(height: 24)
-                }
-            }
-
-            TransposeControl(
-                semitones: Binding(
-                    get: { appModel.settings.transposeSemitones },
-                    set: { appModel.updateTransposeSemitones($0) }
-                )
-            )
-            .frame(maxWidth: .infinity)
-            .frame(height: 28)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(AppTheme.cardBackground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-    }
-
     private var favoritePadsGrid: some View {
         PerformPadsGrid(
             favorites: allFavorites,
             gridSpacing: gridSpacing,
+            minCellHeight: 40,
+            columnRange: 2...3,
             emptyMessage: "Tap Add Sound to build this live set."
         ) { item in
             favoritePadCell(item)

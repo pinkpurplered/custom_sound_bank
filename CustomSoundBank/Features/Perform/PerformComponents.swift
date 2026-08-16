@@ -278,24 +278,36 @@ struct PerformPadsGrid: View {
                 let layout = gridLayout(itemCount: favorites.count, availableSize: geometry.size)
                 let rows = chunked(favorites, columns: layout.columns)
                 VStack(spacing: gridSpacing) {
-                    ForEach(Array(rows.enumerated()), id: \.offset) { _, rowItems in
+                    ForEach(Array(rows.enumerated()), id: \.offset) { rowIndex, rowItems in
+                        let isLastRow = rowIndex == rows.count - 1
+                        let cellWidth = rowCellWidth(
+                            itemCount: rowItems.count,
+                            columns: layout.columns,
+                            isLastRow: isLastRow,
+                            availableWidth: geometry.size.width
+                        )
                         HStack(spacing: gridSpacing) {
-                            if rowItems.count < layout.columns {
-                                Spacer(minLength: 0)
-                            }
                             ForEach(rowItems) { item in
                                 cellContent(item)
-                                    .frame(width: layout.cellWidth, height: layout.cellHeight)
-                            }
-                            if rowItems.count < layout.columns {
-                                Spacer(minLength: 0)
+                                    .frame(width: cellWidth, height: layout.cellHeight)
                             }
                         }
+                        .frame(maxWidth: .infinity)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
         }
+    }
+
+    private func rowCellWidth(
+        itemCount: Int,
+        columns: Int,
+        isLastRow: Bool,
+        availableWidth: CGFloat
+    ) -> CGFloat {
+        let effectiveCount = (isLastRow && itemCount < columns) ? itemCount : columns
+        return (availableWidth - gridSpacing * CGFloat(effectiveCount - 1)) / CGFloat(effectiveCount)
     }
 
     private func chunked(_ items: [FavoritePadItem], columns: Int) -> [[FavoritePadItem]] {
@@ -324,11 +336,12 @@ struct PerformPadsGrid: View {
 
         let upperBound = min(itemCount, columnRange.upperBound)
         let lowerBound = max(1, min(columnRange.lowerBound, itemCount))
+        let targetColumns = min(upperBound, max(lowerBound, Int(ceil(sqrt(Double(itemCount))))))
 
-        var bestColumns = lowerBound
+        var bestColumns = targetColumns
+        var bestTargetDistance = Int.max
         var bestWaste = Int.max
         var bestCellSize: CGFloat = -1
-        var bestBalance = Int.max
 
         for columns in lowerBound...upperBound {
             let rows = Int(ceil(Double(itemCount) / Double(columns)))
@@ -336,17 +349,17 @@ struct PerformPadsGrid: View {
             let cellWidth = (availableSize.width - gridSpacing * CGFloat(columns - 1)) / CGFloat(columns)
             let cellHeight = (availableSize.height - gridSpacing * CGFloat(rows - 1)) / CGFloat(rows)
             let cellSize = min(cellWidth, cellHeight)
-            let balance = abs(columns - rows)
+            let targetDistance = abs(columns - targetColumns)
 
-            let isBetter = waste < bestWaste
-                || (waste == bestWaste && cellSize > bestCellSize + 0.5)
-                || (waste == bestWaste && abs(cellSize - bestCellSize) <= 0.5 && balance < bestBalance)
+            let isBetter = targetDistance < bestTargetDistance
+                || (targetDistance == bestTargetDistance && waste < bestWaste)
+                || (targetDistance == bestTargetDistance && waste == bestWaste && cellSize > bestCellSize + 0.5)
 
             if isBetter {
                 bestColumns = columns
+                bestTargetDistance = targetDistance
                 bestWaste = waste
                 bestCellSize = cellSize
-                bestBalance = balance
             }
         }
 

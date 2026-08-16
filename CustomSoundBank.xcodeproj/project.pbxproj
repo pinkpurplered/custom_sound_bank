@@ -24,7 +24,6 @@
 		4B01DE49C05064EBBB800B7E /* FreePats-PipeOrgan.sf2 in Resources */ = {isa = PBXBuildFile; fileRef = 378BC159C58AB0F37A7ED4D8 /* FreePats-PipeOrgan.sf2 */; };
 		4FD477DF63B2B123F582CD53 /* MIDIEventDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 347D6D817321098A95CAB8DE /* MIDIEventDecoderTests.swift */; };
 		54F317C4FF763652C7610C81 /* piano.wav in Resources */ = {isa = PBXBuildFile; fileRef = 45BBF4C945049797E9E27D7E /* piano.wav */; };
-		5FAE337B41C89233B3635F12 /* LiveModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68B5C602258A9D8E818F8B6C /* LiveModeView.swift */; };
 		60B9B32693B919D3C76A2FF4 /* BundledPad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D31DC970BFBA63E568EEB07 /* BundledPad.swift */; };
 		61F448B8CC0676C0B8C8F39F /* GeneralUser-GS.sf2 in Resources */ = {isa = PBXBuildFile; fileRef = F6DCFBDDFC437C4C0BEF3646 /* GeneralUser-GS.sf2 */; };
 		6D19612C4EF0A1068907A2B8 /* InstrumentPerformanceCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 778C315DD3BE58309B4DBBE0 /* InstrumentPerformanceCore.swift */; };
@@ -80,7 +79,6 @@
 		5CF112368FAD4E3F5610438F /* MIDIUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIUtilities.swift; sourceTree = "<group>"; };
 		5D31DC970BFBA63E568EEB07 /* BundledPad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledPad.swift; sourceTree = "<group>"; };
 		6249C4EE067B13242E99AA9B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		68B5C602258A9D8E818F8B6C /* LiveModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveModeView.swift; sourceTree = "<group>"; };
 		6B900A446C197B005840CBA3 /* BundledPadSampleRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledPadSampleRenderer.swift; sourceTree = "<group>"; };
 		6C17AA37B2D55CE09A10FEE4 /* LiveSetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSetViews.swift; sourceTree = "<group>"; };
 		73D8C865B7A9216E000D07F7 /* BundledInstrumentSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledInstrumentSampler.swift; sourceTree = "<group>"; };
@@ -225,7 +223,6 @@
 		ECC4363EDC4426E4245E3845 /* Perform */ = {
 			isa = PBXGroup;
 			children = (
-				68B5C602258A9D8E818F8B6C /* LiveModeView.swift */,
 				6C17AA37B2D55CE09A10FEE4 /* LiveSetViews.swift */,
 				33F4BABC8B1A08512117FF20 /* PerformComponents.swift */,
 				22AD8704256593E9E8E46F92 /* PerformView.swift */,
@@ -373,7 +370,6 @@
 				6D19612C4EF0A1068907A2B8 /* InstrumentPerformanceCore.swift in Sources */,
 				14E45EC104D50451AA3C8267 /* InstrumentRouter.swift in Sources */,
 				FDCA3495DDA95FEDFEF8777E /* LayeredInstrumentSampler.swift in Sources */,
-				5FAE337B41C89233B3635F12 /* LiveModeView.swift in Sources */,
 				1744F28F9CA7B2916D2A9CDB /* LiveSet.swift in Sources */,
 				847C576C8B16658F0CB9D4DB /* LiveSetViews.swift in Sources */,
 				169159DB1C3CB119CD336F32 /* MIDIEventDecoder.swift in Sources */,
