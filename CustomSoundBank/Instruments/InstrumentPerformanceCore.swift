@@ -7,8 +7,6 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
     private let bundledSampler = BundledInstrumentSampler()
     private let layeredSampler = LayeredInstrumentSampler()
     private var usingLayeredSampler = false
-    private var userVoicePool: SampleVoicePool?
-    private var userMixer = AVAudioMixerNode()
     private weak var audioEngine: AudioEngineController?
     private var selectedInstrument: SelectedInstrument = .bundled(BundledPad.defaultPad)
     private var sustainDown = false
@@ -61,28 +59,6 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
             usingLayeredSampler = false
         }
         selectedInstrument = .bundled(pad)
-        applyInstrumentVolumeLocked()
-        applyPerformanceControlsLocked()
-    }
-
-    func selectUserSample(_ sample: UserSampleInstrument, fileURL: URL) throws {
-        lock.lock()
-        defer { lock.unlock() }
-        guard let audioEngine else {
-            throw NSError(domain: "InstrumentPerformanceCore", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Audio engine is not configured."
-            ])
-        }
-        if userVoicePool == nil {
-            audioEngine.attach(node: userMixer)
-            userVoicePool = SampleVoicePool(engine: audioEngine.engine, mixer: userMixer)
-        }
-        layeredSampler.tearDown(from: audioEngine)
-        usingLayeredSampler = false
-        try userVoicePool?.load(sample: sample, from: fileURL)
-        try audioEngine.connectInstrument(userMixer)
-        selectedInstrument = .user(sample)
-        allNotesOffLocked()
         applyInstrumentVolumeLocked()
         applyPerformanceControlsLocked()
     }
@@ -174,15 +150,10 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
     private func noteOnLocked(note: UInt8, velocity: UInt8) {
         sustainedNotes.remove(note)
         let transposedNote = transposed(note)
-        switch selectedInstrument {
-        case .bundled:
-            if usingLayeredSampler {
-                layeredSampler.noteOn(note: transposedNote, velocity: velocity)
-            } else {
-                bundledSampler.noteOn(note: transposedNote, velocity: velocity)
-            }
-        case .user:
-            userVoicePool?.noteOn(note: transposedNote, velocity: velocity)
+        if usingLayeredSampler {
+            layeredSampler.noteOn(note: transposedNote, velocity: velocity)
+        } else {
+            bundledSampler.noteOn(note: transposedNote, velocity: velocity)
         }
     }
 
@@ -192,15 +163,10 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
             return
         }
         let transposedNote = transposed(note)
-        switch selectedInstrument {
-        case .bundled:
-            if usingLayeredSampler {
-                layeredSampler.noteOff(note: transposedNote)
-            } else {
-                bundledSampler.noteOff(note: transposedNote)
-            }
-        case .user:
-            userVoicePool?.noteOff(note: transposedNote)
+        if usingLayeredSampler {
+            layeredSampler.noteOff(note: transposedNote)
+        } else {
+            bundledSampler.noteOff(note: transposedNote)
         }
     }
 
@@ -222,19 +188,13 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
         sustainDown = false
         bundledSampler.allNotesOff()
         layeredSampler.allNotesOff()
-        userVoicePool?.allNotesOff()
     }
 
     private func applyInstrumentVolumeLocked() {
-        switch selectedInstrument {
-        case .bundled:
-            if usingLayeredSampler {
-                layeredSampler.setVolume(instrumentVolume)
-            } else {
-                bundledSampler.setVolume(instrumentVolume)
-            }
-        case .user:
-            userMixer.outputVolume = instrumentVolume
+        if usingLayeredSampler {
+            layeredSampler.setVolume(instrumentVolume)
+        } else {
+            bundledSampler.setVolume(instrumentVolume)
         }
     }
 
@@ -244,28 +204,18 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
     }
 
     private func applyModulationLocked() {
-        switch selectedInstrument {
-        case .bundled:
-            if usingLayeredSampler {
-                layeredSampler.setModulation(modulation)
-            } else {
-                bundledSampler.setModulation(modulation)
-            }
-        case .user:
-            userVoicePool?.setModulation(modulation)
+        if usingLayeredSampler {
+            layeredSampler.setModulation(modulation)
+        } else {
+            bundledSampler.setModulation(modulation)
         }
     }
 
     private func applyPitchBendLocked() {
-        switch selectedInstrument {
-        case .bundled:
-            if usingLayeredSampler {
-                layeredSampler.setPitchBend(pitchBend)
-            } else {
-                bundledSampler.setPitchBend(pitchBend)
-            }
-        case .user:
-            userVoicePool?.setPitchBend(pitchBend)
+        if usingLayeredSampler {
+            layeredSampler.setPitchBend(pitchBend)
+        } else {
+            bundledSampler.setPitchBend(pitchBend)
         }
     }
 }

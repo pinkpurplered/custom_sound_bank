@@ -2,12 +2,10 @@ import SwiftUI
 
 enum FavoritePadItem: Identifiable {
     case bundled(BundledPad)
-    case user(UserSampleInstrument)
 
     var id: String {
         switch self {
         case .bundled(let pad): "b-\(pad.id)"
-        case .user(let sample): "u-\(sample.id.uuidString)"
         }
     }
 }

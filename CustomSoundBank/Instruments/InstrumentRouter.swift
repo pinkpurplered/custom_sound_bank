@@ -34,13 +34,6 @@ final class InstrumentRouter: ObservableObject {
         }
     }
 
-    func selectUserSample(_ sample: UserSampleInstrument, fileURL: URL) async throws {
-        try performanceCore.selectUserSample(sample, fileURL: fileURL)
-        selectedInstrument = .user(sample)
-        allNotesOff()
-        lastError = nil
-    }
-
     func setInstrumentVolume(_ volume: Float) {
         performanceCore.setInstrumentVolume(volume)
     }

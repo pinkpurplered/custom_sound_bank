@@ -3,7 +3,6 @@ import SwiftUI
 struct LiveModeView: View {
     @EnvironmentObject private var appModel: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var userSamples: [UserSampleInstrument] = []
 
     private let wheelWidth: CGFloat = 92
     private let gridSpacing: CGFloat = 4
@@ -29,7 +28,6 @@ struct LiveModeView: View {
         .background(AppTheme.screenBackground.ignoresSafeArea())
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
-        .task { userSamples = await appModel.sampleLibrary.allSamples() }
         .keepScreenAwake()
         .onAppear { OrientationController.lockToLandscape() }
         .onDisappear { OrientationController.unlock() }
@@ -155,8 +153,7 @@ struct LiveModeView: View {
 
     @ViewBuilder
     private func favoritePadCell(_ item: FavoritePadItem) -> some View {
-        switch item {
-        case .bundled(let pad):
+        if case .bundled(let pad) = item {
             FavoritePadCell(
                 title: pad.displayName,
                 color: AppTheme.categoryColor(pad.category),
@@ -166,21 +163,11 @@ struct LiveModeView: View {
                 onSelect: { appModel.selectBundledPad(pad) },
                 onVolumeChange: { appModel.setPadVolume($0, for: pad) }
             )
-        case .user(let sample):
-            FavoritePadCell(
-                title: sample.name,
-                color: AppTheme.accent,
-                isSelected: appModel.isUserSampleSelected(sample),
-                volume: appModel.sampleVolume(for: sample),
-                onSelect: { Task { await appModel.selectUserInstrument(sample) } },
-                onVolumeChange: { appModel.setSampleVolume($0, for: sample) }
-            )
         }
     }
 
     private var allFavorites: [FavoritePadItem] {
         appModel.favoriteBundledPads().map { .bundled($0) }
-            + appModel.favoriteUserSamples(from: userSamples).map { .user($0) }
     }
 
     private var midiConnected: Bool {

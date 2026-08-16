@@ -1,43 +1,12 @@
 import Foundation
 
-struct UserSampleInstrument: Identifiable, Codable, Equatable, Sendable {
-    let id: UUID
-    var name: String
-    var fileName: String
-    var rootNote: UInt8
-    var createdAt: Date
-    var trimStartSeconds: Double
-    var trimEndSeconds: Double?
-
-    init(
-        id: UUID = UUID(),
-        name: String,
-        fileName: String,
-        rootNote: UInt8,
-        createdAt: Date = .now,
-        trimStartSeconds: Double = 0,
-        trimEndSeconds: Double? = nil
-    ) {
-        self.id = id
-        self.name = name
-        self.fileName = fileName
-        self.rootNote = rootNote
-        self.createdAt = createdAt
-        self.trimStartSeconds = trimStartSeconds
-        self.trimEndSeconds = trimEndSeconds
-    }
-}
-
 enum SelectedInstrument: Equatable, Sendable {
     case bundled(BundledPad)
-    case user(UserSampleInstrument)
 
     var displayName: String {
         switch self {
         case .bundled(let pad):
             return pad.displayName
-        case .user(let sample):
-            return sample.name
         }
     }
 }

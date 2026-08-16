@@ -2,7 +2,6 @@ import SwiftUI
 
 struct PerformView: View {
     @EnvironmentObject private var appModel: AppModel
-    @State private var userSamples: [UserSampleInstrument] = []
     @State private var showSettings = false
     @State private var isLiveMode = false
     @State private var showAddSound = false
@@ -49,7 +48,6 @@ struct PerformView: View {
                 }
             }
         }
-        .task { userSamples = await appModel.sampleLibrary.allSamples() }
     }
 
     private var liveModeButton: some View {
@@ -179,8 +177,7 @@ struct PerformView: View {
 
     @ViewBuilder
     private func favoritePadCell(_ item: FavoritePadItem) -> some View {
-        switch item {
-        case .bundled(let pad):
+        if case .bundled(let pad) = item {
             FavoritePadCell(
                 title: pad.displayName,
                 color: AppTheme.categoryColor(pad.category),
@@ -190,21 +187,11 @@ struct PerformView: View {
                 onSelect: { appModel.selectBundledPad(pad) },
                 onVolumeChange: { appModel.setPadVolume($0, for: pad) }
             )
-        case .user(let sample):
-            FavoritePadCell(
-                title: sample.name,
-                color: AppTheme.accent,
-                isSelected: appModel.isUserSampleSelected(sample),
-                volume: appModel.sampleVolume(for: sample),
-                onSelect: { Task { await appModel.selectUserInstrument(sample) } },
-                onVolumeChange: { appModel.setSampleVolume($0, for: sample) }
-            )
         }
     }
 
     private var allFavorites: [FavoritePadItem] {
         appModel.favoriteBundledPads().map { .bundled($0) }
-            + appModel.favoriteUserSamples(from: userSamples).map { .user($0) }
     }
 
     private var midiConnected: Bool {

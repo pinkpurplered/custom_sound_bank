@@ -35,7 +35,6 @@ targets:
           - UIInterfaceOrientationLandscapeRight
         UIBackgroundModes:
           - audio
-        NSMicrophoneUsageDescription: Custom Sound Bank records short samples from the iPhone microphone so you can play them from your MIDI controller.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.pinkpurplered.CustomSoundBank

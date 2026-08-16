@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 @MainActor
-final class AppModel: ObservableObject, AudioSessionCoordinator {
+final class AppModel: ObservableObject {
     @Published var settings = AppSettings.default {
         didSet {
             if !isApplyingLiveSet {
@@ -16,15 +16,12 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
     @Published private(set) var liveSetIsDirty = false
     @Published private(set) var startupError: String?
 
-    private var performanceAudioSuspended = false
     private var cancellables = Set<AnyCancellable>()
     private var isApplyingLiveSet = false
     private var suppressLiveSetDirty = false
 
     private static let favoritesKey = "favoriteBundledPadIDs"
-    private static let favoriteUserSamplesKey = "favoriteUserSampleIDs"
     private static let bundledVolumesKey = "bundledPadVolumes"
-    private static let userVolumesKey = "userSampleVolumes"
     private static let layeredLayerVolumesKey = "layeredPadLayerVolumes"
     private static let transposeKey = "transposeSemitones"
     private static let liveSetsKey = "liveSets"
@@ -43,7 +40,6 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
     let audioEngine = AudioEngineController()
     let midiService = MIDIService()
     let instrumentRouter = InstrumentRouter()
-    let sampleLibrary = SampleLibraryStore()
 
     var activeLiveSet: LiveSet? {
         guard let activeLiveSetID else { return nil }
@@ -97,7 +93,7 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         do {
             try audioEngine.start()
             audioEngine.setMasterVolume(settings.masterVolume)
-            await applyActiveLiveSetSelection()
+            applyActiveLiveSetSelection()
             midiService.connectFirstAvailableSource()
             audioEngine.refreshRouteSnapshot()
         } catch {
@@ -106,27 +102,9 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
     }
 
     func recoverAudio() {
-        guard !performanceAudioSuspended else { return }
         do {
             try audioEngine.start()
             instrumentRouter.allNotesOff()
-        } catch {
-            startupError = error.localizedDescription
-        }
-    }
-
-    func suspendPerformanceAudio() {
-        performanceAudioSuspended = true
-        instrumentRouter.allNotesOff()
-        audioEngine.stop()
-    }
-
-    func resumePerformanceAudio() {
-        performanceAudioSuspended = false
-        do {
-            try audioEngine.configurePerformanceSession()
-            try audioEngine.start()
-            audioEngine.refreshRouteSnapshot()
         } catch {
             startupError = error.localizedDescription
         }
@@ -191,32 +169,16 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         })
     }
 
-    func sampleVolume(for sample: UserSampleInstrument) -> Float {
-        settings.userSampleVolumes[sample.id] ?? 1.0
-    }
-
-    func setSampleVolume(_ volume: Float, for sample: UserSampleInstrument) {
-        settings.userSampleVolumes[sample.id] = max(0, min(1, volume))
-        if isUserSampleSelected(sample) {
-            instrumentRouter.setInstrumentVolume(volume)
-        }
-    }
-
     var selectedInstrumentVolume: Float {
-        switch instrumentRouter.selectedInstrument {
-        case .bundled(let pad):
+        if case .bundled(let pad) = instrumentRouter.selectedInstrument {
             return padVolume(for: pad)
-        case .user(let sample):
-            return sampleVolume(for: sample)
         }
+        return 1.0
     }
 
     func setSelectedInstrumentVolume(_ volume: Float) {
-        switch instrumentRouter.selectedInstrument {
-        case .bundled(let pad):
+        if case .bundled(let pad) = instrumentRouter.selectedInstrument {
             setPadVolume(volume, for: pad)
-        case .user(let sample):
-            setSampleVolume(volume, for: sample)
         }
     }
 
@@ -226,38 +188,14 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         markLiveSetDirty()
     }
 
-    func selectUserInstrument(_ sample: UserSampleInstrument) async {
-        let url = await sampleLibrary.fileURL(for: sample)
-        do {
-            try await instrumentRouter.selectUserSample(sample, fileURL: url)
-            instrumentRouter.setInstrumentVolume(sampleVolume(for: sample))
-            markLiveSetDirty()
-        } catch {
-            startupError = error.localizedDescription
-        }
-    }
-
     func previewBundledPad(_ pad: BundledPad) {
         selectBundledPad(pad)
-        instrumentRouter.playPreviewNote()
-    }
-
-    func previewUserInstrument(_ sample: UserSampleInstrument) async {
-        await selectUserInstrument(sample)
-        try? await Task.sleep(for: .milliseconds(80))
         instrumentRouter.playPreviewNote()
     }
 
     func isPadSelected(_ pad: BundledPad) -> Bool {
         if case .bundled(let selected) = instrumentRouter.selectedInstrument {
             return selected.id == pad.id
-        }
-        return false
-    }
-
-    func isUserSampleSelected(_ sample: UserSampleInstrument) -> Bool {
-        if case .user(let selected) = instrumentRouter.selectedInstrument {
-            return selected.id == sample.id
         }
         return false
     }
@@ -278,12 +216,11 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
     func saveActiveLiveSet() {
         guard let activeLiveSetID,
               let index = liveSets.firstIndex(where: { $0.id == activeLiveSetID }) else { return }
-        let selection = currentSelectionSnapshot()
+        let selectedPadID = currentSelectedBundledPadID()
         liveSets[index] = LiveSet.from(
             name: liveSets[index].name,
             settings: settings,
-            selectedBundledPadID: selection.bundledPadID,
-            selectedUserSampleID: selection.userSampleID
+            selectedBundledPadID: selectedPadID
         )
         liveSets[index].id = activeLiveSetID
         persistLiveSets()
@@ -310,9 +247,7 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         activeLiveSetID = id
         applyLiveSet(set)
         persistLiveSets()
-        Task {
-            await applyActiveLiveSetSelection()
-        }
+        applyActiveLiveSetSelection()
     }
 
     func addBundledPadToActiveLiveSet(_ pad: BundledPad) {
@@ -322,13 +257,6 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         selectBundledPad(pad)
     }
 
-    func addUserSampleToActiveLiveSet(_ sample: UserSampleInstrument) async {
-        if !settings.favoriteUserSampleIDs.contains(sample.id) {
-            settings.favoriteUserSampleIDs.append(sample.id)
-        }
-        await selectUserInstrument(sample)
-    }
-
     private func applyLiveSet(_ set: LiveSet) {
         isApplyingLiveSet = true
         set.apply(to: &settings)
@@ -336,7 +264,7 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         liveSetIsDirty = false
     }
 
-    func applyActiveLiveSetSelection() async {
+    func applyActiveLiveSetSelection() {
         suppressLiveSetDirty = true
         defer { suppressLiveSetDirty = false }
 
@@ -350,21 +278,12 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
             return
         }
 
-        if let sampleID = set.selectedUserSampleID,
-           let sample = await sampleLibrary.sample(id: sampleID) {
-            await selectUserInstrument(sample)
-            return
-        }
-
         if let firstPad = favoriteBundledPads().first {
             selectBundledPad(firstPad)
             return
         }
 
-        if let firstSampleID = settings.favoriteUserSampleIDs.first,
-           let sample = await sampleLibrary.sample(id: firstSampleID) {
-            await selectUserInstrument(sample)
-        }
+        selectBundledPad(BundledPad.defaultPad)
     }
 
     private func markLiveSetDirty() {
@@ -373,23 +292,17 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         }
     }
 
-    private func currentSelectionSnapshot() -> (bundledPadID: String?, userSampleID: UUID?) {
-        switch instrumentRouter.selectedInstrument {
-        case .bundled(let pad):
-            return (pad.id, nil)
-        case .user(let sample):
-            return (nil, sample.id)
+    private func currentSelectedBundledPadID() -> String? {
+        if case .bundled(let pad) = instrumentRouter.selectedInstrument {
+            return pad.id
         }
+        return nil
     }
 
     // MARK: - Favorites
 
     func isFavorite(pad: BundledPad) -> Bool {
         settings.favoriteBundledPadIDs.contains(pad.id)
-    }
-
-    func isFavorite(sample: UserSampleInstrument) -> Bool {
-        settings.favoriteUserSampleIDs.contains(sample.id)
     }
 
     func toggleFavorite(pad: BundledPad) {
@@ -400,21 +313,8 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         }
     }
 
-    func toggleFavorite(sample: UserSampleInstrument) {
-        if let index = settings.favoriteUserSampleIDs.firstIndex(of: sample.id) {
-            settings.favoriteUserSampleIDs.remove(at: index)
-        } else {
-            settings.favoriteUserSampleIDs.append(sample.id)
-        }
-    }
-
     func favoriteBundledPads() -> [BundledPad] {
         BundledPad.pads(withIDs: settings.favoriteBundledPadIDs)
-    }
-
-    func favoriteUserSamples(from allSamples: [UserSampleInstrument]) -> [UserSampleInstrument] {
-        let lookup = Dictionary(uniqueKeysWithValues: allSamples.map { ($0.id, $0) })
-        return settings.favoriteUserSampleIDs.compactMap { lookup[$0] }
     }
 
     private func loadLiveSets() {
@@ -429,8 +329,7 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
             let migrated = LiveSet.from(
                 name: "My Live Set",
                 settings: settings,
-                selectedBundledPadID: BundledPad.defaultPad.id,
-                selectedUserSampleID: nil
+                selectedBundledPadID: BundledPad.defaultPad.id
             )
             liveSets = [migrated]
             persistLiveSets()
@@ -461,22 +360,12 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
         if settings.favoriteBundledPadIDs.isEmpty {
             settings.favoriteBundledPadIDs = BundledPad.defaultFavoritePadIDs
         }
-        if let userIDStrings = defaults.stringArray(forKey: Self.favoriteUserSamplesKey) {
-            settings.favoriteUserSampleIDs = userIDStrings.compactMap(UUID.init(uuidString:))
-        }
         if let volumes = defaults.dictionary(forKey: Self.bundledVolumesKey) as? [String: Float] {
             settings.bundledPadVolumes = volumes
         }
         if let layeredVolumes = defaults.dictionary(forKey: Self.layeredLayerVolumesKey) as? [String: [String: Double]] {
             settings.layeredPadLayerVolumes = layeredVolumes.mapValues { layerDict in
                 layerDict.mapValues { Float($0) }
-            }
-        }
-        if let volumeStrings = defaults.dictionary(forKey: Self.userVolumesKey) as? [String: Double] {
-            for (key, value) in volumeStrings {
-                if let id = UUID(uuidString: key) {
-                    settings.userSampleVolumes[id] = Float(value)
-                }
             }
         }
     }
@@ -491,28 +380,6 @@ final class AppModel: ObservableObject, AudioSessionCoordinator {
 
     private func persistTranspose() {
         UserDefaults.standard.set(settings.transposeSemitones, forKey: Self.transposeKey)
-    }
-
-    func saveSample(
-        from recorder: SampleRecorder,
-        name: String,
-        rootNote: UInt8
-    ) async throws -> UserSampleInstrument {
-        guard let sourceURL = recorder.recordedURL else {
-            throw NSError(domain: "AppModel", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "No recording available."
-            ])
-        }
-        let sample = try await sampleLibrary.importRecording(
-            from: sourceURL,
-            name: name,
-            rootNote: rootNote,
-            trimStart: recorder.trimStart,
-            trimEnd: recorder.trimEnd > recorder.trimStart ? recorder.trimEnd : nil
-        )
-        await selectUserInstrument(sample)
-        resumePerformanceAudio()
-        return sample
     }
 
     private static func normalizeFavoritePadIDs(_ ids: [String]) -> [String] {

@@ -87,7 +87,6 @@ struct LiveSetToolbar: View {
 struct AddSoundSheet: View {
     @EnvironmentObject private var appModel: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var userSamples: [UserSampleInstrument] = []
     @State private var searchText = ""
 
     private var filteredPads: [BundledPad] {
@@ -99,33 +98,9 @@ struct AddSoundSheet: View {
         }
     }
 
-    private var filteredUserSamples: [UserSampleInstrument] {
-        guard !searchText.isEmpty else { return userSamples }
-        return userSamples.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
-    }
-
     var body: some View {
         NavigationStack {
             List {
-                if !filteredUserSamples.isEmpty {
-                    Section("Your Recordings") {
-                        ForEach(filteredUserSamples) { sample in
-                            soundRow(
-                                title: sample.name,
-                                subtitle: "Custom sample",
-                                icon: "waveform",
-                                color: AppTheme.accent,
-                                isInSet: appModel.isFavorite(sample: sample)
-                            ) {
-                                Task {
-                                    await appModel.addUserSampleToActiveLiveSet(sample)
-                                    dismiss()
-                                }
-                            }
-                        }
-                    }
-                }
-
                 ForEach(PadCategory.allCases) { category in
                     let pads = filteredPads.filter { $0.category == category }
                     if !pads.isEmpty {
@@ -155,7 +130,6 @@ struct AddSoundSheet: View {
                 }
             }
         }
-        .task { userSamples = await appModel.sampleLibrary.allSamples() }
     }
 
     private func soundRow(

@@ -2,7 +2,6 @@ import SwiftUI
 
 struct BrowsePadsView: View {
     @EnvironmentObject private var appModel: AppModel
-    @State private var userSamples: [UserSampleInstrument] = []
     @State private var searchText = ""
     @State private var selectedCategory: PadCategory?
     @State private var previewingID: String?
@@ -30,11 +29,6 @@ struct BrowsePadsView: View {
         return pads
     }
 
-    private var filteredUserSamples: [UserSampleInstrument] {
-        guard isSearching else { return userSamples }
-        return userSamples.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
-    }
-
     private var visibleCategories: [PadCategory] {
         if let selectedCategory { return [selectedCategory] }
         if isSearching {
@@ -51,14 +45,11 @@ struct BrowsePadsView: View {
                     headerBanner
                     categoryFilterBar
 
-                    if isSearching && filteredBundledPads.isEmpty && filteredUserSamples.isEmpty {
+                    if isSearching && filteredBundledPads.isEmpty {
                         ContentUnavailableView.search(text: searchText)
                             .padding(.top, 40)
                     } else {
                         bundledSections
-                        if !filteredUserSamples.isEmpty {
-                            customSection
-                        }
                     }
                 }
                 .padding(.horizontal, 16)
@@ -69,7 +60,6 @@ struct BrowsePadsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, prompt: "Search instruments")
         }
-        .task { userSamples = await appModel.sampleLibrary.allSamples() }
     }
 
     private var headerBanner: some View {
@@ -186,55 +176,10 @@ struct BrowsePadsView: View {
         )
     }
 
-    private var customSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "mic.fill")
-                    .foregroundStyle(AppTheme.accent)
-                Text("Your Recordings")
-                    .font(.headline)
-                Text("\(filteredUserSamples.count)")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(Color(.tertiarySystemFill), in: Capsule())
-            }
-
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(filteredUserSamples) { sample in
-                    userSampleCard(sample)
-                }
-            }
-        }
-    }
-
-    private func userSampleCard(_ sample: UserSampleInstrument) -> some View {
-        SamplePadCard(
-            title: sample.name,
-            subtitle: "Root: \(MIDIUtilities.noteName(for: sample.rootNote))",
-            icon: "mic.fill",
-            color: AppTheme.accent,
-            isSelected: appModel.isUserSampleSelected(sample),
-            isFavorite: appModel.isFavorite(sample: sample),
-            isPreviewing: previewingID == sample.id.uuidString,
-            onFavoriteToggle: { appModel.toggleFavorite(sample: sample) },
-            onSelect: { Task { await appModel.selectUserInstrument(sample) } },
-            onPreview: { Task { await previewUser(sample) } }
-        )
-    }
-
     private func previewBundled(_ pad: BundledPad) {
         previewingID = pad.id
         appModel.previewBundledPad(pad)
         clearPreviewing(after: 1.3, id: pad.id)
-    }
-
-    private func previewUser(_ sample: UserSampleInstrument) async {
-        let id = sample.id.uuidString
-        previewingID = id
-        await appModel.previewUserInstrument(sample)
-        clearPreviewing(after: 1.3, id: id)
     }
 
     private func clearPreviewing(after seconds: Double, id: String) {

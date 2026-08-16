@@ -95,17 +95,3 @@ final class MIDIUtilitiesTests: XCTestCase {
         XCTAssertEqual(MIDIUtilities.pitchBendCents(from: 1), 200)
     }
 }
-
-final class SampleLibraryManifestTests: XCTestCase {
-    func testManifestRoundTrip() throws {
-        let manifest = SampleLibraryManifest(
-            version: 1,
-            samples: [
-                UserSampleInstrument(name: "Clap", fileName: "a.caf", rootNote: 36)
-            ]
-        )
-        let data = try JSONEncoder().encode(manifest)
-        let decoded = try JSONDecoder().decode(SampleLibraryManifest.self, from: data)
-        XCTAssertEqual(decoded, manifest)
-    }
-}

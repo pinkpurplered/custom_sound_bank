@@ -20,8 +20,6 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Custom Sound Bank records short samples from the iPhone microphone so you can play them from your MIDI controller.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
