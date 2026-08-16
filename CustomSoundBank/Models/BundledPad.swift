@@ -127,6 +127,30 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
                 LayerSpec(padID: "strings_ensemble", volume: 0.65),
             ]
         ),
+        BundledPad(
+            id: "piano_sweet_together",
+            displayName: "我想和你一起",
+            category: .piano,
+            gmProgram: 0,
+            layers: [
+                LayerSpec(padID: "piano_epiano2", volume: 1.0),
+                LayerSpec(padID: "musicbox_vibraphone", volume: 0.55),
+                LayerSpec(padID: "musicbox_classic", volume: 0.35),
+                LayerSpec(padID: "synth_pad_newage", volume: 0.28),
+            ]
+        ),
+        BundledPad(
+            id: "wood_sweet_together_sax",
+            displayName: "SEXOPHONE",
+            category: .woodwind,
+            gmProgram: 0,
+            layers: [
+                LayerSpec(padID: "wood_alto_sax", volume: 1.0),
+                LayerSpec(padID: "wood_flute", volume: 0.25),
+                LayerSpec(padID: "musicbox_vibraphone", volume: 0.3),
+                LayerSpec(padID: "synth_pad_newage", volume: 0.22),
+            ]
+        ),
 
         // Mallets & Bells (GM 8–15)
         BundledPad(id: "musicbox_celesta", displayName: "Celesta", category: .musicBox, gmProgram: 8, soundFontFileName: nil),
