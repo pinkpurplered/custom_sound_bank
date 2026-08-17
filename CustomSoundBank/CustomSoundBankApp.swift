@@ -12,9 +12,7 @@ struct CustomSoundBankApp: App {
                 .environmentObject(appModel)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active {
-                appModel.instrumentRouter.allNotesOff()
-            } else {
+            if phase == .active {
                 appModel.recoverAudio()
             }
         }

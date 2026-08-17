@@ -1,17 +1,17 @@
-Turn your MIDI controller into a customizable sound bank with 115 GM instruments, live sets, and low-latency audio output.
+Turn your MIDI controller into a customizable sound bank with 117 GM instruments, live sets, and low-latency audio output.
 
-Custom Sound Bank is built for musicians who want a portable, hands-on performance rig on iPhone. Connect a MIDI keyboard or controller through a USB/Lightning interface (such as iRig Pro I/O), pick your sounds, and play.
+Custom Sound Bank is built for musicians who want a portable, hands-on performance rig on iPhone and iPad. Connect a MIDI keyboard or controller through a USB/Lightning interface (such as iRig Pro I/O), pick your sounds, and play.
 
 FEATURES
-• 115 bundled General MIDI instruments across 13 categories
+• 117 bundled General MIDI instruments across 13 categories
 • Favorites grid with per-pad volume control
 • Live sets — save and recall your favorite pad mixes
 • Modulation and pitch wheels for expressive control
 • Layered instruments (e.g. Piano + Strings)
 • Full MIDI support: note on/off, velocity, sustain pedal, modulation, pitch bend
 • Low-latency AVAudioEngine output (44.1 kHz)
-• On-screen test keyboard in Settings
-• Background audio for uninterrupted performance
+• On-screen keyboard for playing without a MIDI controller
+• Tap any sound pad on Live or Samples to preview instruments
 
 HARDWARE
 Works with standard Core MIDI devices. For best results, use an audio/MIDI interface to route sound to speakers or a mixer.

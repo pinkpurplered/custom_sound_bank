@@ -120,22 +120,36 @@ struct PerformView: View {
     }
 
     private var compactStatusBar: some View {
-        HStack(spacing: 6) {
-            Image(systemName: midiConnected ? "cable.connector" : "cable.connector.slash")
-                .foregroundStyle(midiConnected ? .green : .secondary)
-                .font(.caption2)
+        VStack(spacing: 4) {
+            HStack(spacing: 6) {
+                Image(systemName: midiConnected ? "cable.connector" : "cable.connector.slash")
+                    .foregroundStyle(midiConnected ? .green : .secondary)
+                    .font(.caption2)
 
-            Text(midiConnected ? (appModel.midiService.connectedSourceName ?? "MIDI") : "No MIDI")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
+                Text(midiConnected ? (appModel.midiService.connectedSourceName ?? "MIDI") : "No MIDI")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
 
-            Spacer(minLength: 0)
+                Spacer(minLength: 0)
 
-            Text(appModel.instrumentRouter.selectedInstrument.displayName)
-                .font(.caption2.weight(.semibold))
+                Text(appModel.instrumentRouter.selectedInstrument.displayName)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(AppTheme.accent)
+                    .lineLimit(1)
+            }
+
+            if !midiConnected {
+                Button {
+                    showSettings = true
+                } label: {
+                    Label("Tap pads to preview • Open keyboard in Settings", systemImage: "pianokeys")
+                        .font(.caption2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
                 .foregroundStyle(AppTheme.accent)
-                .lineLimit(1)
+            }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
@@ -162,7 +176,13 @@ struct PerformView: View {
                 isSelected: appModel.isPadSelected(pad),
                 volume: appModel.padVolume(for: pad),
                 layeredPad: pad.isLayered ? pad : nil,
-                onSelect: { appModel.selectBundledPad(pad) },
+                onSelect: {
+                    if midiConnected {
+                        appModel.selectBundledPad(pad)
+                    } else {
+                        appModel.previewBundledPad(pad)
+                    }
+                },
                 onVolumeChange: { appModel.setPadVolume($0, for: pad) }
             )
         }
@@ -181,6 +201,10 @@ private struct SettingsSheet: View {
     @EnvironmentObject private var appModel: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var showKeyboard = false
+
+    private var midiConnected: Bool {
+        appModel.midiService.connectedSourceName != nil
+    }
 
     var body: some View {
         NavigationStack {
@@ -239,7 +263,7 @@ private struct SettingsSheet: View {
                     Button("All Notes Off") { appModel.instrumentRouter.allNotesOff() }
                 }
 
-                Section("Test") {
+                Section {
                     Toggle("Show Keyboard", isOn: $showKeyboard)
                     if showKeyboard {
                         OnScreenKeyboard { note, velocity, isOn in
@@ -248,13 +272,17 @@ private struct SettingsSheet: View {
                         }
                         .listRowInsets(EdgeInsets())
                     }
+                } header: {
+                    Text("Play Without MIDI")
+                } footer: {
+                    Text("Use this on-screen keyboard when no MIDI controller is connected. You can also tap sound pads on Live or Samples to preview instruments.")
                 }
 
                 Section("Support") {
-                    Link(destination: URL(string: "https://buymeacoffee.com/pinkredpurple")!) {
-                        Label("Buy Me a Coffee", systemImage: "cup.and.saucer.fill")
+                    Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/issues")!) {
+                        Label("Support & Feedback", systemImage: "lifepreserver.fill")
                     }
-                    Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/main/docs/PRIVACY_POLICY.md")!) {
+                    Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/remove-custom-sound/docs/PRIVACY_POLICY.md")!) {
                         Label("Privacy Policy", systemImage: "hand.raised.fill")
                     }
                     Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/main/THIRD_PARTY_NOTICES.md")!) {
@@ -287,6 +315,11 @@ private struct SettingsSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
+                }
+            }
+            .onAppear {
+                if !midiConnected {
+                    showKeyboard = true
                 }
             }
         }

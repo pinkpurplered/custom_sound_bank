@@ -1,0 +1,8 @@
+Custom Sound Bank is a MIDI sound module for iPhone and iPad. No login is required.
+
+To test without a MIDI controller:
+1. Open the Live tab and tap any sound pad — each tap plays a preview note.
+2. Tap the slider icon (top right) → "Play Without MIDI" → turn on "Show Keyboard" to play notes on screen.
+3. Or open the Samples tab and tap any instrument to hear a preview.
+
+All audio processing is on-device. Optional MIDI hardware is not required for review.

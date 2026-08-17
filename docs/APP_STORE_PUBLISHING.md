@@ -54,8 +54,8 @@ Use these values:
 | SKU | custom-sound-bank-2026 |
 | Primary Language | English (U.S.) |
 | Category | Music |
-| Privacy Policy URL | https://github.com/pinkpurplered/custom_sound_bank/blob/main/docs/PRIVACY_POLICY.md |
-| Support URL | https://buymeacoffee.com/pinkredpurple |
+| Privacy Policy URL | https://github.com/pinkpurplered/custom_sound_bank/blob/remove-custom-sound/docs/PRIVACY_POLICY.md |
+| Support URL | https://github.com/pinkpurplered/custom_sound_bank/issues |
 
 ## Step 3 — Build and upload
 
@@ -97,7 +97,7 @@ In App Store Connect, fill in:
 
 Example review note:
 
-> Custom Sound Bank is a MIDI sound module for iPhone. Connect a USB/Lightning MIDI controller to test. An on-screen keyboard is available under Settings → Test → Show Keyboard. No login required. All processing is on-device.
+> Custom Sound Bank is a MIDI sound module for iPhone and iPad. Tap any sound pad on Live or Samples to preview instruments without MIDI hardware. On-screen keyboard: Live → Settings (slider icon) → Play Without MIDI → Show Keyboard. No login required. All processing is on-device.
 
 ## Step 6 — Submit for review
 

@@ -42,4 +42,4 @@ We may update this policy from time to time. The "Last updated" date above will 
 
 Questions about privacy: [tsy0110@icloud.com](mailto:tsy0110@icloud.com)
 
-Support: [https://buymeacoffee.com/pinkredpurple](https://buymeacoffee.com/pinkredpurple)
+Support: [GitHub Issues](https://github.com/pinkpurplered/custom_sound_bank/issues)
