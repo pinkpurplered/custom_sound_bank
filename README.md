@@ -70,6 +70,10 @@ If you add files or targets, update `project.yml` and run:
 xcodegen generate
 ```
 
+## Support
+
+If you find Custom Sound Bank useful, you can [buy me a coffee](https://buymeacoffee.com/pinkredpurple).
+
 ---
 
 ## Codebase map

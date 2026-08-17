@@ -50,6 +50,17 @@
                ReferencedContainer = "container:CustomSoundBank.xcodeproj">
             </BuildableReference>
          </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "591D879827DA1030C8BA9AB8"
+               BuildableName = "CustomSoundBankUITests.xctest"
+               BlueprintName = "CustomSoundBankUITests"
+               ReferencedContainer = "container:CustomSoundBank.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
       </Testables>
       <CommandLineArguments>
       </CommandLineArguments>

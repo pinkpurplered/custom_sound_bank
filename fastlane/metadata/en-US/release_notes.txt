@@ -1,0 +1,7 @@
+What's New in Version 1.0
+
+Initial App Store release.
+
+• 115 GM instruments with favorites and live sets
+• MIDI controller support with modulation and pitch bend
+• Low-latency audio output for live performance

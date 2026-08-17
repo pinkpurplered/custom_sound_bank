@@ -1,0 +1,83 @@
+default_platform(:ios)
+
+platform :ios do
+  desc "Build and archive for App Store"
+  lane :build do
+    xcodegen(
+      project_spec: "project.yml",
+      quiet: true
+    )
+
+    build_app(
+      project: "CustomSoundBank.xcodeproj",
+      scheme: "CustomSoundBank",
+      configuration: "Release",
+      export_method: "app-store",
+      export_options: {
+        method: "app-store-connect",
+        teamID: "75R8BQ422C",
+        uploadSymbols: true
+      },
+      output_directory: "./build/export",
+      clean: true,
+      skip_package_dependencies_resolution: true
+    )
+  end
+
+  desc "Upload metadata to App Store Connect"
+  lane :metadata do
+    deliver(
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      force: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Upload build to App Store Connect"
+  lane :upload do
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_PATH"],
+      duration: 1200,
+      in_house: false
+    )
+
+    upload_to_app_store(
+      api_key: api_key,
+      skip_metadata: true,
+      skip_screenshots: true,
+      precheck_include_in_app_purchases: false,
+      ipa: "./build/export/CustomSoundBank.ipa"
+    )
+  end
+
+  desc "Create the App Store Connect app record"
+  lane :create_app do
+    api_key = app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_PATH"],
+      duration: 1200,
+      in_house: false
+    )
+
+    produce(
+      api_key: api_key,
+      app_identifier: "com.pinkpurplered.CustomSoundBank",
+      app_name: "Custom Sound Bank",
+      app_version: "1.0",
+      sku: "custom-sound-bank-2026",
+      language: "en-US",
+      platform: "ios"
+    )
+  end
+
+  desc "Build, upload binary, and push metadata"
+  lane :release do
+    build
+    upload
+    metadata
+  end
+end

@@ -5,3 +5,11 @@ build/
 xcuserdata/
 *.ipa
 *.dSYM.zip
+*.p8
+fastlane/api_key.json
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output

@@ -4,6 +4,7 @@ struct PerformView: View {
     @EnvironmentObject private var appModel: AppModel
     @State private var showSettings = false
     @State private var showAddSound = false
+    @State private var didApplyUITestLaunchState = false
 
     private let gridSpacing: CGFloat = 3
     private let horizontalPadding: CGFloat = 6
@@ -45,6 +46,15 @@ struct PerformView: View {
                 AddSoundSheet().environmentObject(appModel)
             }
             .keepScreenAwake()
+            .onAppear(perform: applyUITestLaunchState)
+        }
+    }
+
+    private func applyUITestLaunchState() {
+        guard !didApplyUITestLaunchState else { return }
+        didApplyUITestLaunchState = true
+        if ProcessInfo.processInfo.environment["UITEST_INITIAL_TAB"] == "settings" {
+            showSettings = true
         }
     }
 
@@ -237,6 +247,18 @@ private struct SettingsSheet: View {
                             else { appModel.instrumentRouter.noteOff(note: note) }
                         }
                         .listRowInsets(EdgeInsets())
+                    }
+                }
+
+                Section("Support") {
+                    Link(destination: URL(string: "https://buymeacoffee.com/pinkredpurple")!) {
+                        Label("Buy Me a Coffee", systemImage: "cup.and.saucer.fill")
+                    }
+                    Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/main/docs/PRIVACY_POLICY.md")!) {
+                        Label("Privacy Policy", systemImage: "hand.raised.fill")
+                    }
+                    Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/main/THIRD_PARTY_NOTICES.md")!) {
+                        Label("Third-Party Notices", systemImage: "doc.text.fill")
                     }
                 }
 

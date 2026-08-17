@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    TARGETED_DEVICE_FAMILY: "1"
+    TARGETED_DEVICE_FAMILY: "1,2"
     DEVELOPMENT_TEAM: 75R8BQ422C
     CODE_SIGN_STYLE: Automatic
 targets:
@@ -18,6 +18,7 @@ targets:
       - path: CustomSoundBank
         excludes:
           - Info.plist
+      - path: CustomSoundBank/PrivacyInfo.xcprivacy
     resources:
       - path: CustomSoundBank/Resources/SoundBanks
         buildPhase: resources
@@ -28,9 +29,16 @@ targets:
       path: CustomSoundBank/Info.plist
       properties:
         CFBundleDisplayName: Custom Sound Bank
+        ITSAppUsesNonExemptEncryption: false
+        UIRequiresFullScreen: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         UIBackgroundModes:
@@ -38,6 +46,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.pinkpurplered.CustomSoundBank
+        TARGETED_DEVICE_FAMILY: "1,2"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: CustomSoundBank/Info.plist
   CustomSoundBankTests:
@@ -52,6 +61,18 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.pinkpurplered.CustomSoundBankTests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/CustomSoundBank.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/CustomSoundBank
+  CustomSoundBankUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - CustomSoundBankUITests
+    dependencies:
+      - target: CustomSoundBank
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.pinkpurplered.CustomSoundBankUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: CustomSoundBank
 
 schemes:
   CustomSoundBank:
@@ -61,5 +82,6 @@ schemes:
     test:
       targets:
         - CustomSoundBankTests
+        - CustomSoundBankUITests
     run:
       config: Debug

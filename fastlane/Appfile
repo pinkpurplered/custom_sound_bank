@@ -1,0 +1,3 @@
+app_identifier("com.pinkpurplered.CustomSoundBank")
+apple_id(ENV["APPLE_ID"] || "tsy0110@icloud.com")
+team_id("75R8BQ422C")

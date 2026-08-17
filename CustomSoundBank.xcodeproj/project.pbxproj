@@ -23,9 +23,11 @@
 		4A76BB36E9839EFF45A1077D /* synth_lead.wav in Resources */ = {isa = PBXBuildFile; fileRef = 28C976A87DC8E9283316C611 /* synth_lead.wav */; };
 		4B01DE49C05064EBBB800B7E /* FreePats-PipeOrgan.sf2 in Resources */ = {isa = PBXBuildFile; fileRef = 378BC159C58AB0F37A7ED4D8 /* FreePats-PipeOrgan.sf2 */; };
 		4FD477DF63B2B123F582CD53 /* MIDIEventDecoderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 347D6D817321098A95CAB8DE /* MIDIEventDecoderTests.swift */; };
+		510401CB15BD8A3AFA60ADB8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1FC2AD9824EC511921199B19 /* PrivacyInfo.xcprivacy */; };
 		54F317C4FF763652C7610C81 /* piano.wav in Resources */ = {isa = PBXBuildFile; fileRef = 45BBF4C945049797E9E27D7E /* piano.wav */; };
 		60B9B32693B919D3C76A2FF4 /* BundledPad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D31DC970BFBA63E568EEB07 /* BundledPad.swift */; };
 		61F448B8CC0676C0B8C8F39F /* GeneralUser-GS.sf2 in Resources */ = {isa = PBXBuildFile; fileRef = F6DCFBDDFC437C4C0BEF3646 /* GeneralUser-GS.sf2 */; };
+		6CE7AF79387A7FC74EB790F2 /* AppStoreScreenshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14380D52B2F857D43AF4AD2A /* AppStoreScreenshotTests.swift */; };
 		6D19612C4EF0A1068907A2B8 /* InstrumentPerformanceCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 778C315DD3BE58309B4DBBE0 /* InstrumentPerformanceCore.swift */; };
 		714C23B5888F31CE47653DC8 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8851BFDFB1AB46F87ADD023A /* AppDelegate.swift */; };
 		731BF42AB3ACE58C8360760C /* FreePats-DrawbarOrgan.sf2 in Resources */ = {isa = PBXBuildFile; fileRef = 2EBD616B99E813F2829ECCC8 /* FreePats-DrawbarOrgan.sf2 */; };
@@ -47,6 +49,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		02E37684424A00EC40EB1DAB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1E34EEAFBF3219B2DB0CD0C7 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CD61BEB15659A5BCB6E2F4F3;
+			remoteInfo = CustomSoundBank;
+		};
 		67E9897F239A74B35F70AE80 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 1E34EEAFBF3219B2DB0CD0C7 /* Project object */;
@@ -60,6 +69,8 @@
 		090A36C737392338386B885D /* LiveSet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSet.swift; sourceTree = "<group>"; };
 		0EDFC191063756D8045A9C1B /* AudioEngineController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngineController.swift; sourceTree = "<group>"; };
 		10894BCF9A1225221BBA6FEA /* musicbox.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = musicbox.wav; sourceTree = "<group>"; };
+		14380D52B2F857D43AF4AD2A /* AppStoreScreenshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStoreScreenshotTests.swift; sourceTree = "<group>"; };
+		1FC2AD9824EC511921199B19 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		22AD8704256593E9E8E46F92 /* PerformView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PerformView.swift; sourceTree = "<group>"; };
 		28C976A87DC8E9283316C611 /* synth_lead.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = synth_lead.wav; sourceTree = "<group>"; };
 		2AFB8A66562532E0FECD84C0 /* BrowsePadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowsePadsView.swift; sourceTree = "<group>"; };
@@ -78,6 +89,7 @@
 		5CD931489823403DD322B791 /* LayeredInstrumentSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayeredInstrumentSampler.swift; sourceTree = "<group>"; };
 		5CF112368FAD4E3F5610438F /* MIDIUtilities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MIDIUtilities.swift; sourceTree = "<group>"; };
 		5D31DC970BFBA63E568EEB07 /* BundledPad.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledPad.swift; sourceTree = "<group>"; };
+		6017C409FAED8A8BC68FCF41 /* CustomSoundBankUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CustomSoundBankUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6249C4EE067B13242E99AA9B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		6B900A446C197B005840CBA3 /* BundledPadSampleRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BundledPadSampleRenderer.swift; sourceTree = "<group>"; };
 		6C17AA37B2D55CE09A10FEE4 /* LiveSetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveSetViews.swift; sourceTree = "<group>"; };
@@ -129,6 +141,7 @@
 			children = (
 				DB48C2AA160E143A31A30EE3 /* CustomSoundBank.app */,
 				45D54E4CE94F7FCF25B4C2E6 /* CustomSoundBankTests.xctest */,
+				6017C409FAED8A8BC68FCF41 /* CustomSoundBankUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -200,6 +213,7 @@
 			children = (
 				F0982DE1EC7658B4E16E04F2 /* CustomSoundBank */,
 				1205C0F7F5C27856F8684287 /* CustomSoundBankTests */,
+				F142DA7C9105F722BF323BC8 /* CustomSoundBankUITests */,
 				4C4444E41BF24F6FD2CD1635 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -238,6 +252,7 @@
 				302146260DB65D90D2574B56 /* Assets.xcassets */,
 				6249C4EE067B13242E99AA9B /* ContentView.swift */,
 				550839458455FDB3D75D4104 /* CustomSoundBankApp.swift */,
+				1FC2AD9824EC511921199B19 /* PrivacyInfo.xcprivacy */,
 				232AEA886350A09655078639 /* Audio */,
 				76A5A662B3862161C3E2DC20 /* Features */,
 				C73E79D140D6631C48AB87B7 /* Instruments */,
@@ -248,9 +263,35 @@
 			path = CustomSoundBank;
 			sourceTree = "<group>";
 		};
+		F142DA7C9105F722BF323BC8 /* CustomSoundBankUITests */ = {
+			isa = PBXGroup;
+			children = (
+				14380D52B2F857D43AF4AD2A /* AppStoreScreenshotTests.swift */,
+			);
+			path = CustomSoundBankUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		591D879827DA1030C8BA9AB8 /* CustomSoundBankUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F215C2C0E48971F43AEEC411 /* Build configuration list for PBXNativeTarget "CustomSoundBankUITests" */;
+			buildPhases = (
+				46CDC745B21099893A9BFD3D /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				55C084D675FAC383603593DF /* PBXTargetDependency */,
+			);
+			name = CustomSoundBankUITests;
+			packageProductDependencies = (
+			);
+			productName = CustomSoundBankUITests;
+			productReference = 6017C409FAED8A8BC68FCF41 /* CustomSoundBankUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		80CE2E24C35396628BB7006A /* CustomSoundBankTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 950242BC96B0EEEF341D20AC /* Build configuration list for PBXNativeTarget "CustomSoundBankTests" */;
@@ -296,6 +337,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					591D879827DA1030C8BA9AB8 = {
+						DevelopmentTeam = 75R8BQ422C;
+						ProvisioningStyle = Automatic;
+						TestTargetID = CD61BEB15659A5BCB6E2F4F3;
+					};
 					80CE2E24C35396628BB7006A = {
 						DevelopmentTeam = 75R8BQ422C;
 						ProvisioningStyle = Automatic;
@@ -322,6 +368,7 @@
 			targets = (
 				CD61BEB15659A5BCB6E2F4F3 /* CustomSoundBank */,
 				80CE2E24C35396628BB7006A /* CustomSoundBankTests */,
+				591D879827DA1030C8BA9AB8 /* CustomSoundBankUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -338,6 +385,7 @@
 				74A918AD910D536A11948B15 /* FreePats-RockOrgan.sf2 in Resources */,
 				61F448B8CC0676C0B8C8F39F /* GeneralUser-GS.sf2 in Resources */,
 				452BB3D23DD5066F46D398AA /* LICENSE.txt in Resources */,
+				510401CB15BD8A3AFA60ADB8 /* PrivacyInfo.xcprivacy in Resources */,
 				FB1449FC6D33BC7643EA4131 /* YDP-GrandPiano.sf2 in Resources */,
 				C89728A289BE391DA5DCB44F /* musicbox.wav in Resources */,
 				7E52973C338B4A1F1FE4BBB6 /* organ.wav in Resources */,
@@ -351,6 +399,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		46CDC745B21099893A9BFD3D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6CE7AF79387A7FC74EB790F2 /* AppStoreScreenshotTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		BE335256B55E70704470E820 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -391,6 +447,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		55C084D675FAC383603593DF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CD61BEB15659A5BCB6E2F4F3 /* CustomSoundBank */;
+			targetProxy = 02E37684424A00EC40EB1DAB /* PBXContainerItemProxy */;
+		};
 		AFE61E7AD76785FD69E10FB8 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = CD61BEB15659A5BCB6E2F4F3 /* CustomSoundBank */;
@@ -471,7 +532,7 @@
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
 		};
@@ -554,7 +615,41 @@
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		73A9EC326AFB5DC089F31BE3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pinkpurplered.CustomSoundBankUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CustomSoundBank;
+			};
+			name = Release;
+		};
+		9D30B8C046B420DE9BBC0C49 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.pinkpurplered.CustomSoundBankUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CustomSoundBank;
 			};
 			name = Debug;
 		};
@@ -618,6 +713,15 @@
 			buildConfigurations = (
 				B80D7404A8EF4A01D778A1CB /* Debug */,
 				2991A036B6C53E0F190B3090 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F215C2C0E48971F43AEEC411 /* Build configuration list for PBXNativeTarget "CustomSoundBankUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9D30B8C046B420DE9BBC0C49 /* Debug */,
+				73A9EC326AFB5DC089F31BE3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
