@@ -23,6 +23,8 @@ included with the SoundFont in the app bundle.
 This app uses Apple system frameworks including AVFoundation, AudioToolbox,
 Core MIDI, and SwiftUI under the Apple SDK license.
 
-## Custom recordings
+## Bundled instrument count
 
-User-recorded samples are created on-device and remain the property of the user.
+The app ships 117 General MIDI programs rendered from the soundfonts above. License
+text for GeneralUser GS is included in the app bundle at
+`CustomSoundBank/Resources/SoundBanks/LICENSE.txt`.

@@ -1,8 +1,39 @@
-Custom Sound Bank is a MIDI sound module for iPhone and iPad. No login is required.
+APP OVERVIEW (Guideline 2.1 — items 3 & 4)
+Custom Sound Bank is a MIDI sound module for iPhone and iPad. Target audience: musicians and performers who want a portable, hands-on sound bank with 117 General MIDI instruments, live-set favorites, modulation/pitch wheels, and low-latency audio output.
 
-To test without a MIDI controller:
-1. Open the Live tab and tap any sound pad — each tap plays a preview note.
-2. Tap the slider icon (top right) → "Play Without MIDI" → turn on "Show Keyboard" to play notes on screen.
-3. Or open the Samples tab and tap any instrument to hear a preview.
+Problem solved: turns a phone or tablet into a performance rig when paired with a USB/Lightning MIDI controller, or lets users audition instruments and play via an on-screen keyboard without any hardware.
 
-All audio processing is on-device. Optional MIDI hardware is not required for review.
+No login, registration, account deletion, subscriptions, in-app purchases, ads, user-generated content, or cloud sync. All audio and settings stay on-device.
+
+HOW TO REVIEW — NO HARDWARE REQUIRED (item 4)
+1. Launch the app → Live tab opens automatically.
+2. Tap any sound pad in the favorites grid — each tap plays a preview note (no MIDI controller needed).
+3. Tap the slider icon (top right) → Settings → "Play Without MIDI" → "Show Keyboard" is on by default when no MIDI is connected. Play notes on the on-screen keyboard.
+4. Open the Samples tab → browse categories → tap any instrument to select and preview it.
+5. Optional: connect a USB/Lightning MIDI keyboard via an audio/MIDI interface (e.g. iRig Pro I/O) to test full MIDI input (note on/off, velocity, sustain, modulation, pitch bend).
+
+Demo account: Not applicable — the app has no accounts.
+
+SCREEN RECORDING (item 1)
+A screen recording demonstrating launch → Live pad preview → on-screen keyboard → Samples browsing is attached to this submission as an App Review attachment (review-demo.mp4). Recorded on iPhone 17 Pro Max Simulator running iOS 18 for review convenience; a physical-device recording is available on request if needed.
+
+TESTED DEVICES (item 2)
+- iPhone (physical device), iOS 18.x
+- iPhone 17 Simulator, iOS 18.x (automated tests and screenshots)
+- iPad (universal binary; iPhone and iPad layouts supported)
+
+EXTERNAL SERVICES (item 5)
+None required for core functionality. The app uses only Apple system frameworks (AVFoundation, AudioToolbox, Core MIDI, SwiftUI). No authentication, payment, analytics, advertising, AI, or cloud backends.
+
+Optional links opened by user choice only:
+- GitHub Issues (support) — https://github.com/pinkpurplered/custom_sound_bank/issues
+- Privacy Policy — https://github.com/pinkpurplered/custom_sound_bank/blob/remove-custom-sound/docs/PRIVACY_POLICY.md
+
+REGIONAL DIFFERENCES (item 6)
+The app functions identically in all regions. All bundled instruments are included worldwide. No geo-restricted content or features.
+
+THIRD-PARTY MATERIAL (item 7)
+Bundled soundfonts (GeneralUser GS, YDP Grand Piano, FreePats organs) are licensed for redistribution in software. Full attribution and license details are in the app under Live → Settings → Third-Party Notices, and in the repository at THIRD_PARTY_NOTICES.md. No regulated-industry services (healthcare, finance, etc.).
+
+PERMISSIONS
+The app does not request microphone, camera, location, contacts, photo library, or App Tracking Transparency. Audio uses playback-only AVAudioSession. Core MIDI reads input from connected USB/Lightning controllers without additional prompts.

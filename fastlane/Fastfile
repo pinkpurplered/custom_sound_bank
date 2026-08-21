@@ -1,15 +1,128 @@
+require "json"
+
 default_platform(:ios)
 
+def asc_api_key
+  json_path = File.expand_path("api_key.json", __dir__)
+  if File.exist?(json_path)
+    data = JSON.parse(File.read(json_path))
+    app_store_connect_api_key(
+      key_id: data["key_id"],
+      issuer_id: data["issuer_id"],
+      key_content: data["key"],
+      duration: 1200,
+      in_house: data.fetch("in_house", false)
+    )
+  elsif ENV["APP_STORE_CONNECT_API_KEY_PATH"]
+    app_store_connect_api_key(
+      key_id: ENV["APP_STORE_CONNECT_API_KEY_ID"],
+      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
+      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_PATH"],
+      duration: 1200,
+      in_house: false
+    )
+  else
+    UI.user_error!("No App Store Connect API key found. Set env vars or add fastlane/api_key.json")
+  end
+end
+
+def repo_root
+  File.expand_path("..", __dir__)
+end
+
 platform :ios do
-  desc "Build and archive for App Store"
-  lane :build do
-    xcodegen(
-      project_spec: "project.yml",
-      quiet: true
+  desc "Generate App Store screenshots on iPhone 17 Pro Max simulator"
+  lane :screenshots do
+    sh("cd '#{repo_root}' && /opt/homebrew/bin/xcodegen generate", log: true)
+
+    device = "iPhone 17 Pro Max"
+    screenshots_dir = File.join(repo_root, "fastlane/screenshots/en-US")
+
+    sh("rm -rf '#{screenshots_dir}' && mkdir -p '#{screenshots_dir}'")
+
+    sh(
+      "cd '#{repo_root}' && xcodebuild test " \
+      "-project CustomSoundBank.xcodeproj " \
+      "-scheme CustomSoundBank " \
+      "-destination 'platform=iOS Simulator,name=#{device}' " \
+      "-only-testing:CustomSoundBankUITests/AppStoreScreenshotTests " \
+      "-quiet"
     )
 
+    {
+      "iPhone-01-Live.png" => "#{device}-01.png",
+      "iPhone-02-Samples.png" => "#{device}-02.png",
+      "iPhone-03-Settings.png" => "#{device}-03.png"
+    }.each do |source, target|
+      src = File.join(screenshots_dir, source)
+      dst = File.join(screenshots_dir, target)
+      UI.user_error!("Missing screenshot: #{source}") unless File.exist?(src)
+      FileUtils.mv(src, dst)
+    end
+
+    UI.success("Screenshots saved to #{screenshots_dir}")
+  end
+
+  desc "Record App Review demo video on iPhone 17 Pro Max Simulator"
+  lane :review_video do
+    script = File.join(repo_root, "scripts/record-review-video.sh")
+    sh("chmod +x '#{script}' && '#{script}'")
+    File.join(repo_root, "fastlane/review_attachment/review-demo.mp4")
+  end
+
+  desc "Upload App Review attachment video and updated notes"
+  lane :upload_review_video do
+    video_path = File.join(repo_root, "fastlane/review_attachment/review-demo.mp4")
+    video_path = review_video unless File.exist?(video_path)
+    deliver(
+      api_key: asc_api_key,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      force: true,
+      precheck_include_in_app_purchases: false,
+      app_review_attachment_file: video_path
+    )
+  end
+
+  desc "Upload metadata and screenshots to App Store Connect"
+  lane :metadata do
+    deliver(
+      api_key: asc_api_key,
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      force: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+
+  desc "Submit the latest build for App Review"
+  lane :submit_review do
+    deliver(
+      api_key: asc_api_key,
+      skip_binary_upload: true,
+      skip_metadata: false,
+      skip_screenshots: true,
+      force: true,
+      submit_for_review: true,
+      automatic_release: true,
+      reject_if_possible: true,
+      precheck_include_in_app_purchases: false,
+      run_precheck_before_submit: true
+    )
+  end
+
+  desc "Generate screenshots, upload metadata, and submit for review"
+  lane :submit do
+    screenshots
+    submit_review
+  end
+
+  desc "Build and archive for App Store"
+  lane :build do
+    sh("cd '#{repo_root}' && /opt/homebrew/bin/xcodegen generate", log: true)
+
     build_app(
-      project: "CustomSoundBank.xcodeproj",
+      project: File.join(repo_root, "CustomSoundBank.xcodeproj"),
       scheme: "CustomSoundBank",
       configuration: "Release",
       export_method: "app-store",
@@ -18,53 +131,27 @@ platform :ios do
         teamID: "75R8BQ422C",
         uploadSymbols: true
       },
-      output_directory: "./build/export",
+      output_directory: File.join(repo_root, "build/export"),
       clean: true,
       skip_package_dependencies_resolution: true
     )
   end
 
-  desc "Upload metadata to App Store Connect"
-  lane :metadata do
-    deliver(
-      skip_binary_upload: true,
-      skip_screenshots: true,
-      force: true,
-      precheck_include_in_app_purchases: false
-    )
-  end
-
   desc "Upload build to App Store Connect"
   lane :upload do
-    api_key = app_store_connect_api_key(
-      key_id: ENV["APP_STORE_CONNECT_API_KEY_ID"],
-      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
-      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_PATH"],
-      duration: 1200,
-      in_house: false
-    )
-
     upload_to_app_store(
-      api_key: api_key,
+      api_key: asc_api_key,
       skip_metadata: true,
       skip_screenshots: true,
       precheck_include_in_app_purchases: false,
-      ipa: "./build/export/CustomSoundBank.ipa"
+      ipa: File.join(repo_root, "build/export/CustomSoundBank.ipa")
     )
   end
 
   desc "Create the App Store Connect app record"
   lane :create_app do
-    api_key = app_store_connect_api_key(
-      key_id: ENV["APP_STORE_CONNECT_API_KEY_ID"],
-      issuer_id: ENV["APP_STORE_CONNECT_ISSUER_ID"],
-      key_filepath: ENV["APP_STORE_CONNECT_API_KEY_PATH"],
-      duration: 1200,
-      in_house: false
-    )
-
     produce(
-      api_key: api_key,
+      api_key: asc_api_key,
       app_identifier: "com.pinkpurplered.CustomSoundBank",
       app_name: "Custom Sound Bank",
       app_version: "1.0",

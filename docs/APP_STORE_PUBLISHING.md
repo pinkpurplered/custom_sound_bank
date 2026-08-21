@@ -54,7 +54,7 @@ Use these values:
 | SKU | custom-sound-bank-2026 |
 | Primary Language | English (U.S.) |
 | Category | Music |
-| Privacy Policy URL | https://github.com/pinkpurplered/custom_sound_bank/blob/remove-custom-sound/docs/PRIVACY_POLICY.md |
+| Privacy Policy URL | https://github.com/pinkpurplered/custom_sound_bank/blob/remove-custom-sound/docs/privacy.html |
 | Support URL | https://github.com/pinkpurplered/custom_sound_bank/issues |
 
 ## Step 3 — Build and upload
@@ -87,17 +87,28 @@ Upload screenshots in App Store Connect under **App Store → Screenshots**, or:
 fastlane deliver --skip_binary_upload
 ```
 
-## Step 5 — App Review information
+## Step 5 — App Review information (Guideline 2.1)
 
-In App Store Connect, fill in:
+Apple requires **all seven items** below in **App Review Information → Notes** and in your **Resolution Center reply**. A template is in [APP_REVIEW_INFORMATION.md](APP_REVIEW_INFORMATION.md).
+
+### Required before resubmitting
+
+1. **Screen recording** — capture on a **physical iPhone** (latest iOS), from app launch through Live pad preview, on-screen keyboard, and Samples browsing. Attach to your Resolution Center reply.
+2. **Review notes** — run `fastlane metadata` to upload `fastlane/metadata/review_information/notes.txt` (covers all seven Apple checklist items).
+3. **Screenshots** — at least one must show the app in use (Live or Samples tab), not only splash art.
+4. **Demo account** — leave blank; the app has no login.
+
+### Also fill in App Store Connect
 
 - **Age Rating**: complete the questionnaire (no mature content expected)
 - **Encryption**: select "No" for exempt encryption (already set in Info.plist)
-- **Review notes**: mention the app requires a MIDI controller for full functionality; on-screen keyboard is available in Settings → Test
+- **Contact**: first name, last name, phone, email (synced via fastlane `review_information/`)
 
-Example review note:
+### Not applicable for this app
 
-> Custom Sound Bank is a MIDI sound module for iPhone and iPad. Tap any sound pad on Live or Samples to preview instruments without MIDI hardware. On-screen keyboard: Live → Settings (slider icon) → Play Without MIDI → Show Keyboard. No login required. All processing is on-device.
+- Subscriptions / IAP (Guideline 3.1.2) — none offered
+- Purpose strings (Guideline 5.1.1) — no microphone, camera, location, contacts, or ATT prompts
+- Account deletion — no accounts
 
 ## Step 6 — Submit for review
 

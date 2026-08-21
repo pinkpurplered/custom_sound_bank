@@ -47,6 +47,11 @@ final class AppModel: ObservableObject {
     }
 
     init() {
+        if ProcessInfo.processInfo.environment["UITEST_RESET_STATE"] == "1",
+           let bundleID = Bundle.main.bundleIdentifier {
+            UserDefaults.standard.removePersistentDomain(forName: bundleID)
+        }
+
         loadLiveSets()
         instrumentRouter.setTransposeSemitones(settings.transposeSemitones)
 

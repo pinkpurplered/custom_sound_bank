@@ -37,6 +37,7 @@ struct PerformView: View {
                     Button { showSettings = true } label: {
                         Image(systemName: "slider.horizontal.3")
                     }
+                    .accessibilityIdentifier("liveSettingsButton")
                 }
             }
             .sheet(isPresented: $showSettings) {
@@ -270,6 +271,7 @@ private struct SettingsSheet: View {
                             if isOn { appModel.instrumentRouter.noteOn(note: note, velocity: velocity) }
                             else { appModel.instrumentRouter.noteOff(note: note) }
                         }
+                        .accessibilityIdentifier("onScreenKeyboard")
                         .listRowInsets(EdgeInsets())
                     }
                 } header: {
@@ -323,6 +325,10 @@ private struct SettingsSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(
+            ProcessInfo.processInfo.environment["UITEST_EXPAND_SETTINGS"] == "1"
+                ? [.large]
+                : [.medium, .large]
+        )
     }
 }

@@ -15,13 +15,29 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 ## iOS
 
-### ios build
+### ios screenshots
 
 ```sh
-[bundle exec] fastlane ios build
+[bundle exec] fastlane ios screenshots
 ```
 
-Build and archive for App Store
+Generate App Store screenshots on iPhone 17 Pro Max simulator
+
+### ios review_video
+
+```sh
+[bundle exec] fastlane ios review_video
+```
+
+Record App Review demo video on iPhone 17 Pro Max Simulator
+
+### ios upload_review_video
+
+```sh
+[bundle exec] fastlane ios upload_review_video
+```
+
+Upload App Review attachment video and updated notes
 
 ### ios metadata
 
@@ -29,7 +45,31 @@ Build and archive for App Store
 [bundle exec] fastlane ios metadata
 ```
 
-Upload metadata to App Store Connect
+Upload metadata and screenshots to App Store Connect
+
+### ios submit_review
+
+```sh
+[bundle exec] fastlane ios submit_review
+```
+
+Submit the latest build for App Review
+
+### ios submit
+
+```sh
+[bundle exec] fastlane ios submit
+```
+
+Generate screenshots, upload metadata, and submit for review
+
+### ios build
+
+```sh
+[bundle exec] fastlane ios build
+```
+
+Build and archive for App Store
 
 ### ios upload
 

@@ -7,6 +7,7 @@ xcuserdata/
 *.dSYM.zip
 *.p8
 fastlane/api_key.json
+fastlane/review_attachment/
 
 # Fastlane
 fastlane/report.xml
