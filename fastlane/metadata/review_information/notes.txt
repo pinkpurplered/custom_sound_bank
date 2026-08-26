@@ -27,7 +27,7 @@ None required for core functionality. The app uses only Apple system frameworks 
 
 Optional links opened by user choice only:
 - GitHub Issues (support) — https://github.com/pinkpurplered/custom_sound_bank/issues
-- Privacy Policy — https://github.com/pinkpurplered/custom_sound_bank/blob/remove-custom-sound/docs/PRIVACY_POLICY.md
+- Privacy Policy — https://github.com/pinkpurplered/custom_sound_bank/blob/main/docs/PRIVACY_POLICY.md
 
 REGIONAL DIFFERENCES (item 6)
 The app functions identically in all regions. All bundled instruments are included worldwide. No geo-restricted content or features.

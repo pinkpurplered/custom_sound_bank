@@ -42,9 +42,37 @@ enum PadCategory: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum LayerVibratoProfile: Equatable, Sendable, Hashable {
+    /// No automatic vibrato; responds to the mod wheel only.
+    case none
+    /// Natural woodwind-style pitch vibrato (saxophone jaw vibrato).
+    case woodwind
+}
+
+/// Per-layer tone shaping for layered pads (e.g. soften mallet attack while keeping shimmer).
+enum LayerToneProfile: Equatable, Sendable, Hashable {
+    case none
+    /// Softens metallic mallet "ding" while keeping warm shimmer — for vibraphone layers.
+    case softShimmer
+}
+
 struct LayerSpec: Equatable, Sendable, Hashable {
     let padID: String
     let volume: Float
+    let vibratoProfile: LayerVibratoProfile
+    let toneProfile: LayerToneProfile
+
+    init(
+        padID: String,
+        volume: Float,
+        vibratoProfile: LayerVibratoProfile = .none,
+        toneProfile: LayerToneProfile = .none
+    ) {
+        self.padID = padID
+        self.volume = volume
+        self.vibratoProfile = vibratoProfile
+        self.toneProfile = toneProfile
+    }
 }
 
 struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
@@ -75,37 +103,10 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
 
     var isLayered: Bool { layers != nil }
 
-    /// Short label for per-layer volume sliders (e.g. "Piano", "Strings").
+    /// Short label for per-layer volume sliders (e.g. "Alto Sax", "Flute").
     var layerVolumeLabel: String {
-        switch category {
-        case .piano: "Piano"
-        case .strings: "Strings"
-        case .organ: "Organ"
-        case .guitar: "Guitar"
-        case .bass: "Bass"
-        case .choir: "Choir"
-        case .brass: "Brass"
-        case .woodwind: "Woodwind"
-        case .synthLead: "Lead"
-        case .synthPad: "Pad"
-        case .musicBox: "Mallet"
-        case .ethnic: "World"
-        case .percussion: "Perc"
-        }
+        displayName
     }
-
-    /// Bundled WAV sample basename (without extension) when this pad uses a classic exported sample.
-    var bundledWAVFileName: String? {
-        Self.classicWAVFileNames[id]
-    }
-
-    private static let classicWAVFileNames: [String: String] = [
-        "strings_ensemble": "strings",
-        "organ_church": "organ",
-        "musicbox_classic": "musicbox",
-        "synth_lead_saw": "synth_lead",
-        "synth_pad_warm": "synth_pad",
-    ]
 
     static let catalog: [BundledPad] = [
         // Piano & Keys (GM 0–7)
@@ -141,13 +142,13 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         ),
         BundledPad(
             id: "wood_sweet_together_sax",
-            displayName: "SEXOPHONE",
+            displayName: "SAXOPHONE",
             category: .woodwind,
             gmProgram: 0,
             layers: [
-                LayerSpec(padID: "wood_alto_sax", volume: 1.0),
+                LayerSpec(padID: "wood_alto_sax", volume: 1.0, vibratoProfile: .woodwind),
                 LayerSpec(padID: "wood_flute", volume: 0.25),
-                LayerSpec(padID: "musicbox_vibraphone", volume: 0.3),
+                LayerSpec(padID: "musicbox_vibraphone", volume: 0.3, toneProfile: .softShimmer),
                 LayerSpec(padID: "synth_pad_newage", volume: 0.22),
             ]
         ),
@@ -287,7 +288,7 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
 
     static let defaultPad = catalog[0]
 
-    /// Default Live favorites: the six classic bundled WAV instruments.
+    /// Default Live favorites shown on first launch.
     static let defaultFavoritePadIDs: [String] = [
         "piano_grand",
         "piano_strings_layer",

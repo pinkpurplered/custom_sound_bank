@@ -39,10 +39,10 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
         }
         allNotesOffLocked()
         if let layerSpecs = pad.layers {
-            let resolvedLayers = layerSpecs.compactMap { spec -> (BundledPad, Float)? in
+            let resolvedLayers = layerSpecs.compactMap { spec -> (pad: BundledPad, volume: Float, vibratoProfile: LayerVibratoProfile, toneProfile: LayerToneProfile)? in
                 guard let layerPad = BundledPad.pad(withID: spec.padID) else { return nil }
                 let volume = layerVolumeOverrides[spec.padID] ?? spec.volume
-                return (layerPad, volume)
+                return (layerPad, volume, spec.vibratoProfile, spec.toneProfile)
             }
             guard !resolvedLayers.isEmpty else {
                 throw NSError(domain: "InstrumentPerformanceCore", code: 2, userInfo: [

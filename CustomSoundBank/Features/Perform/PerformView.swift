@@ -95,23 +95,12 @@ struct PerformView: View {
     private var voiceVolumeStrip: some View {
         Group {
             if case .bundled(let pad) = appModel.instrumentRouter.selectedInstrument, pad.isLayered {
-                LayerVolumeControls(layeredPad: pad)
-            } else {
-                HStack(spacing: 8) {
-                    Text("Vol")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 28, alignment: .leading)
-
-                    Slider(
-                        value: Binding(
-                            get: { appModel.selectedInstrumentVolume },
-                            set: { appModel.setSelectedInstrumentVolume($0) }
-                        ),
-                        in: 0...1
-                    )
-                    .tint(AppTheme.accent)
+                VStack(spacing: 6) {
+                    InstrumentMasterVolumeRow()
+                    LayerVolumeControls(layeredPad: pad)
                 }
+            } else {
+                InstrumentMasterVolumeRow()
             }
         }
         .padding(.horizontal, 10)
@@ -284,7 +273,7 @@ private struct SettingsSheet: View {
                     Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/issues")!) {
                         Label("Support & Feedback", systemImage: "lifepreserver.fill")
                     }
-                    Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/remove-custom-sound/docs/PRIVACY_POLICY.md")!) {
+                    Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/main/docs/PRIVACY_POLICY.md")!) {
                         Label("Privacy Policy", systemImage: "hand.raised.fill")
                     }
                     Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/main/THIRD_PARTY_NOTICES.md")!) {

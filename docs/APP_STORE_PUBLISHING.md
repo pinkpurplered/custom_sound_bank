@@ -54,7 +54,7 @@ Use these values:
 | SKU | custom-sound-bank-2026 |
 | Primary Language | English (U.S.) |
 | Category | Music |
-| Privacy Policy URL | https://github.com/pinkpurplered/custom_sound_bank/blob/remove-custom-sound/docs/privacy.html |
+| Privacy Policy URL | https://github.com/pinkpurplered/custom_sound_bank/blob/main/docs/privacy.html |
 | Support URL | https://github.com/pinkpurplered/custom_sound_bank/issues |
 
 ## Step 3 — Build and upload
@@ -125,10 +125,23 @@ Bump version in `Info.plist` and `project.yml`, then:
 fastlane metadata
 ```
 
+## Step 7 — Set App Store availability (API-first workflows)
+
+If App Store Connect shows **"This app was removed from sale"** while the version is **Ready for Distribution** or **Ready for Sale**, review passed but **App Availability** was never set. This is separate from review submission.
+
+```bash
+python3 scripts/set-app-availability.py
+# or
+fastlane set_availability
+```
+
+Run this after your first API-driven submission, or whenever Pricing and Availability shows **Set Up Availability**. Changes can take up to 24 hours to appear in the public store.
+
 ## Troubleshooting
 
 | Issue | Fix |
 | --- | --- |
+| Removed from sale (review passed) | Run `fastlane set_availability` — territories were never configured |
 | No profiles found | Run with `-allowProvisioningUpdates` (script does this) |
 | Upload auth failed | Check API key env vars |
 | Missing compliance | Answer encryption question in App Store Connect |

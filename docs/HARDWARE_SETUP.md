@@ -14,19 +14,8 @@
 ## iOS audio routing
 
 - Launch **Custom Sound Bank** after the iRig is connected.
-- Open the **Perform** tab and confirm the diagnostics panel shows the iRig as the active output.
+- Open **Settings** (slider icon on the Live tab) and confirm diagnostics show the iRig as the active output.
 - If audio is still on the iPhone speaker, reconnect the interface and tap **Reconnect MIDI**.
-
-## Recording custom samples
-
-The MVP records from the **iPhone built-in microphone**.
-
-If recording fails while the iRig is attached:
-
-1. Finish or stop performance mode.
-2. Disconnect the iRig.
-3. Record and save the sample in the **Record** tab.
-4. Reconnect the iRig and select the saved instrument from **Library**.
 
 ## Troubleshooting
 
@@ -35,4 +24,4 @@ If recording fails while the iRig is attached:
 | No MIDI input | Set channel to **All** or match your keyboard's transmit channel; pick the correct device under **Input Device**; cable in MIDI IN |
 | No sound at speaker | iRig output volume; cable into powered speaker or mixer line input |
 | High latency | Close background apps; keep sample rate at 44.1 kHz |
-| Stuck notes | Tap **All Notes Off** on the Perform screen |
+| Stuck notes | Tap **All Notes Off** in Settings |

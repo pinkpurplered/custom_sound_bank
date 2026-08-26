@@ -148,6 +148,12 @@ platform :ios do
     )
   end
 
+  desc "Set App Store availability (required after API-first submission)"
+  lane :set_availability do
+    script = File.join(repo_root, "scripts/set-app-availability.py")
+    sh("python3 '#{script}'")
+  end
+
   desc "Create the App Store Connect app record"
   lane :create_app do
     produce(

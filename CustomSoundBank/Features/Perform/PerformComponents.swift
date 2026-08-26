@@ -57,22 +57,58 @@ struct FavoritePadCell: View {
             }
 
             if showVolume {
-                if let layeredPad {
-                    LayerVolumeControls(
-                        layeredPad: layeredPad,
-                        labelWidth: 40,
-                        valueWidth: 20
-                    )
-                } else {
+                VStack(spacing: 4) {
                     Slider(value: Binding(
                         get: { volume },
                         set: { onVolumeChange($0) }
                     ), in: 0...1)
                     .tint(color)
                     .controlSize(.mini)
+
+                    if let layeredPad {
+                        LayerVolumeControls(
+                            layeredPad: layeredPad,
+                            labelWidth: 40,
+                            valueWidth: 20
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+struct InstrumentMasterVolumeRow: View {
+    @EnvironmentObject private var appModel: AppModel
+    var label = "Vol"
+    var labelWidth: CGFloat = 28
+    var valueWidth: CGFloat = 0
+    var showPercentage = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(label)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: labelWidth, alignment: .leading)
+
+            Slider(
+                value: Binding(
+                    get: { appModel.selectedInstrumentVolume },
+                    set: { appModel.setSelectedInstrumentVolume($0) }
+                ),
+                in: 0...1
+            )
+            .tint(AppTheme.accent)
+
+            if showPercentage {
+                Text("\(Int(appModel.selectedInstrumentVolume * 100))")
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .frame(width: valueWidth, alignment: .trailing)
+            }
+        }
+        .frame(height: 24)
     }
 }
 
