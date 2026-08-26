@@ -44,7 +44,7 @@ Thank you for the review. Please find the requested information below.
 
 2. Tested devices: iPhone (physical), iOS 18.x; iPhone 17 Simulator for automated tests; iPad supported via universal binary.
 
-3. App purpose: MIDI sound module for musicians. 117 GM instruments, live sets, modulation/pitch wheels, low-latency on-device audio. No account required.
+3. App purpose: MIDI sound module for musicians. 114 GM instruments, live sets, modulation/pitch wheels, low-latency on-device audio. No account required.
 
 4. Review instructions: No login needed. Tap pads on Live or Samples to preview sounds. On-screen keyboard: Live → Settings (slider icon) → Play Without MIDI → Show Keyboard.
 

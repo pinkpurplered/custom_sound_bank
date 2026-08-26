@@ -25,6 +25,6 @@ Core MIDI, and SwiftUI under the Apple SDK license.
 
 ## Bundled instrument count
 
-The app ships 117 General MIDI programs rendered from the soundfonts above. License
+The app ships 114 bundled instruments rendered from the soundfonts above. License
 text for GeneralUser GS is included in the app bundle at
 `CustomSoundBank/Resources/SoundBanks/LICENSE.txt`.
