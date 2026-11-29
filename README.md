@@ -7,7 +7,7 @@ iPhone app for live keyboard gigs — turn a MIDI controller into a low-latency 
 ## What it does
 
 - **Live** — favorites grid, mod/pitch wheels, transpose, per-pad and per-layer volume, live set presets
-- **Samples** — browse 114 GM instruments across 13 categories; tap to preview or add to your set
+- **Samples** — browse 114 free GM instruments across 13 categories; optional **Pro Gig Pack** adds gig stacks and importable live-set presets ([IAP docs](docs/IAP_PRODUCTS.md))
 - Layered presets (e.g. Piano + Strings, custom gig mixes) via stacked SoundFont playback
 - Core MIDI input with sustain, modulation, pitch bend, and channel filtering
 - On-screen keyboard when no controller is connected
@@ -25,7 +25,7 @@ iPhone app for live keyboard gigs — turn a MIDI controller into a low-latency 
 open CustomSoundBank.xcodeproj
 ```
 
-Select the **CustomSoundBank** scheme, pick your device, and run.
+Select the **CustomSoundBank** scheme, pick your device, and run. For local IAP testing, the scheme uses `CustomSoundBank.storekit` (Edit Scheme → Run → StoreKit Configuration).
 
 ## Test
 
