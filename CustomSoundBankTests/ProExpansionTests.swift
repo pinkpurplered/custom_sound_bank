@@ -2,14 +2,38 @@ import XCTest
 @testable import CustomSoundBank
 
 final class ProExpansionTests: XCTestCase {
+    private static let expectedFreeCounts: [PadCategory: Int] = [
+        .piano: 10,
+        .woodwind: 17,
+        .musicBox: 8,
+        .organ: 10,
+        .guitar: 8,
+        .bass: 8,
+        .strings: 12,
+        .choir: 4,
+        .brass: 8,
+        .synthLead: 8,
+        .synthPad: 8,
+        .ethnic: 8,
+        .percussion: 8,
+    ]
+
     func testFreeCatalogCountUnchanged() {
-        XCTAssertEqual(BundledPad.freeInstrumentCount, 114)
-        XCTAssertTrue(BundledPad.catalog.allSatisfy { !$0.isProOnly })
+        let catalog = BundledPad.catalog
+        XCTAssertEqual(BundledPad.freeInstrumentCount, catalog.count)
+        XCTAssertEqual(Set(catalog.map(\.id)).count, catalog.count, "Free catalog pad ids must be unique")
+        XCTAssertTrue(catalog.allSatisfy { !$0.isProOnly })
+        XCTAssertEqual(catalog.count, 117)
+        for category in PadCategory.allCases {
+            let actual = catalog.filter { $0.category == category }.count
+            XCTAssertEqual(actual, Self.expectedFreeCounts[category] ?? 0, category.rawValue)
+        }
     }
 
     func testProPadsAreGated() {
         XCTAssertEqual(BundledPad.proInstrumentCount, ProExpansionCatalog.pads.count)
         XCTAssertTrue(ProExpansionCatalog.pads.allSatisfy(\.isProOnly))
+        XCTAssertTrue(ProExpansionCatalog.pads.allSatisfy { BundledPad.catalog.contains($0) == false })
     }
 
     func testPadLookupRespectsEntitlement() {
@@ -20,18 +44,21 @@ final class ProExpansionTests: XCTestCase {
     }
 
     func testAccessibleCatalogSize() {
-        XCTAssertEqual(BundledPad.accessibleCatalog(proUnlocked: false).count, 114)
+        let freeCount = BundledPad.catalog.count
+        XCTAssertEqual(BundledPad.accessibleCatalog(proUnlocked: false).count, freeCount)
         XCTAssertEqual(
             BundledPad.accessibleCatalog(proUnlocked: true).count,
-            114 + ProExpansionCatalog.pads.count
+            freeCount + ProExpansionCatalog.pads.count
         )
     }
 
     func testGigPresetsResolvePadsWhenProUnlocked() {
         for preset in ProExpansionCatalog.gigPresets {
             let resolved = preset.resolvedFavoritePads(proUnlocked: true)
-            XCTAssertFalse(resolved.isEmpty, preset.id)
-            XCTAssertTrue(resolved.allSatisfy { $0.isProOnly || ! $0.isProOnly })
+            XCTAssertEqual(resolved.map(\.id), preset.favoritePadIDs, preset.id)
+            XCTAssertTrue(resolved.allSatisfy { pad in
+                BundledPad.catalog.contains(pad) || pad.isProOnly
+            })
         }
     }
 
@@ -44,5 +71,24 @@ final class ProExpansionTests: XCTestCase {
 
     func testProductIdentifier() {
         XCTAssertEqual(IAPProductIDs.proExpansion, "com.pinkpurplered.CustomSoundBank.pro.expansion")
+    }
+}
+
+final class SoundFontFileTests: XCTestCase {
+    func testRejectsNonSoundFontPayload() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("not-a-bank.sf2")
+        try Data("version https://git-lfs.github.com/spec/v1\n".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertThrowsError(try SoundFontFile.validate(at: url))
+    }
+
+    func testAcceptsRIFFSoundFontHeader() throws {
+        var header = Data("RIFF".utf8)
+        header.append(contentsOf: [0, 0, 0, 0])
+        header.append(Data("sfbk".utf8))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("tiny.sf2")
+        try header.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        XCTAssertNoThrow(try SoundFontFile.validate(at: url))
     }
 }

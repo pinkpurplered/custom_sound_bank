@@ -1,6 +1,6 @@
 # In-App Purchase — Pro Gig Pack
 
-Custom Sound Bank (`com.pinkpurplered.CustomSoundBank`) keeps all **114** General MIDI / bundled instruments **free**. The paid add-on is new content only.
+Custom Sound Bank (`com.pinkpurplered.CustomSoundBank`) keeps all **117** General MIDI / bundled instruments **free**. The paid add-on is new content only.
 
 ## Product IDs
 
@@ -29,6 +29,15 @@ Free users can browse Pro stacks with a lock icon; purchase unlocks playback, fa
 | Local StoreKit testing config | `CustomSoundBank.storekit` (repo root) |
 
 Entitlement is cached in `UserDefaults` (`proExpansionUnlocked`) and refreshed from `Transaction.currentEntitlements` on launch and when the app becomes active.
+
+## Simulator audio
+
+Launch loads the default instrument from `YDP-GrandPiano.sf2` via `AVAudioUnitSampler.loadSoundBankInstrument`. Two different failures showed up as the same Simulator crash (`EXC_BREAKPOINT` in CoreAudio `DlsCollection`):
+
+1. **Not a SoundFont** (missing file, or a Git LFS pointer checked out instead of the binary). The app now checks the RIFF/`sfbk` header and throws, so bootstrap stays up and Settings shows the error.
+2. **Sampler loaded while detached / engine stopped.** `loadSoundBankInstrument` ran inside `mutateGraph`, which stops the engine before the unit is attached. That path is what the Simulator asserts on. Loads now attach the sampler to a running engine first. The bank, program, and MSB/LSB are unchanged.
+
+A **valid** `.sf2` can still trap inside the Simulator's DLS loader after that. That abort is not an `NSError` and cannot be caught. It does not change device playback. Verify sound on a physical iPhone; do not treat a Simulator `DlsCollection` abort on a real bank as an App Store blocker by itself.
 
 ## Sandbox testing (requires Mac + Xcode)
 

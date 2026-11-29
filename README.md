@@ -7,7 +7,7 @@ iPhone app for live keyboard gigs — turn a MIDI controller into a low-latency 
 ## What it does
 
 - **Live** — favorites grid, mod/pitch wheels, transpose, per-pad and per-layer volume, live set presets
-- **Samples** — browse 114 free GM instruments across 13 categories; optional **Pro Gig Pack** adds gig stacks and importable live-set presets ([IAP docs](docs/IAP_PRODUCTS.md))
+- **Samples** — browse 117 free GM instruments across 13 categories; optional **Pro Gig Pack** adds gig stacks and importable live-set presets ([IAP docs](docs/IAP_PRODUCTS.md))
 - Layered presets (e.g. Piano + Strings, custom gig mixes) via stacked SoundFont playback
 - Core MIDI input with sustain, modulation, pitch bend, and channel filtering
 - On-screen keyboard when no controller is connected
@@ -26,6 +26,8 @@ open CustomSoundBank.xcodeproj
 ```
 
 Select the **CustomSoundBank** scheme, pick your device, and run. For local IAP testing, the scheme uses `CustomSoundBank.storekit` (Edit Scheme → Run → StoreKit Configuration).
+
+Sound-bank playback is for a device. The iOS Simulator's AudioToolbox DLS loader can still abort (`EXC_BREAKPOINT` in `DlsCollection`) on a valid `.sf2` even after the app attaches the sampler to a running engine before `loadSoundBankInstrument`. That abort is inside CoreAudio and is not a thrown error the app can catch. A missing bank or a Git LFS pointer is rejected before that call so launch can continue. Confirm audio on a physical iPhone.
 
 ## Test
 

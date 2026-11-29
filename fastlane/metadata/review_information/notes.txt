@@ -1,5 +1,5 @@
 APP OVERVIEW (Guideline 2.1 — items 3 & 4)
-Custom Sound Bank is a MIDI sound module for iPhone and iPad. Target audience: musicians and performers who want a portable, hands-on sound bank with 114 General MIDI instruments, live-set favorites, modulation/pitch wheels, and low-latency audio output.
+Custom Sound Bank is a MIDI sound module for iPhone and iPad. Target audience: musicians and performers who want a portable, hands-on sound bank with 117 General MIDI instruments, live-set favorites, modulation/pitch wheels, and low-latency audio output.
 
 Problem solved: turns a phone or tablet into a performance rig when paired with a USB/Lightning MIDI controller, or lets users audition instruments and play via an on-screen keyboard without any hardware.
 
