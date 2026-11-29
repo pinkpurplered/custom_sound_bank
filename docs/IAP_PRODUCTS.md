@@ -42,7 +42,7 @@ A **valid** `.sf2` can still trap inside the Simulator's DLS loader after that. 
 ## Sandbox testing (requires Mac + Xcode)
 
 1. Open `CustomSoundBank.xcodeproj` in Xcode.
-2. **Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration** → select `CustomSoundBank.storekit`.
+2. The shared scheme references `../../CustomSoundBank.storekit` (relative to `xcshareddata`, not a UUID). **Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration** should already show that file. The non-consumable is in the configuration’s `products` array (Xcode 27.2 does not load products that exist only under `inAppPurchases`).
 3. Run on Simulator or device; use **Settings → Pro Expansion** or the Samples tab banner to purchase (no real charge in local StoreKit testing).
 4. For App Store sandbox, create the non-consumable in App Store Connect with the product ID above, add a Sandbox tester, and test restore.
 

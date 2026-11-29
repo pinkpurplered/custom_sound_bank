@@ -14,7 +14,21 @@
 
   ],
   "products" : [
-
+    {
+      "displayPrice" : "9.99",
+      "familyShareable" : true,
+      "internalID" : "675120001",
+      "localizations" : [
+        {
+          "description" : "Unlock 16 gig stacks and 6 importable live-set presets. All 117 built-in sounds stay free.",
+          "displayName" : "Pro Gig Pack",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.pinkpurplered.CustomSoundBank.pro.expansion",
+      "referenceName" : "Pro Gig Pack",
+      "type" : "NonConsumable"
+    }
   ],
   "settings" : {
     "_failTransactionsEnabled" : false,
@@ -74,22 +88,5 @@
   "version" : {
     "major" : 4,
     "minor" : 0
-  },
-  "inAppPurchases" : [
-    {
-      "displayPrice" : "9.99",
-      "familyShareable" : true,
-      "internalID" : "675120001",
-      "localizations" : [
-        {
-          "description" : "Unlock 16 gig stacks and 6 importable live-set presets. All existing sounds remain free.",
-          "displayName" : "Pro Gig Pack",
-          "locale" : "en_US"
-        }
-      ],
-      "productID" : "com.pinkpurplered.CustomSoundBank.pro.expansion",
-      "referenceName" : "Pro Gig Pack",
-      "type" : "NonConsumable"
-    }
-  ]
+  }
 }
