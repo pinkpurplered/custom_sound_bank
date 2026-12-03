@@ -85,3 +85,4 @@ schemes:
         - CustomSoundBankUITests
     run:
       config: Debug
+      storeKitConfiguration: CustomSoundBank.storekit

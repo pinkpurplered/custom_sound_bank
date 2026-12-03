@@ -2,6 +2,8 @@
 
 Run on a physical iPhone with iRig Pro I/O unless noted.
 
+The iOS Simulator is not a supported audio target. `AVAudioUnitSampler.loadSoundBankInstrument` can abort the process (`EXC_BREAKPOINT` in CoreAudio `DlsCollection`) on a valid `.sf2`. The app rejects a missing or non-SF2 bank (including a Git LFS pointer) and loads banks only after the sampler is attached to a running engine; a remaining Simulator abort on a real bank is inside AudioToolbox and is not catchable. Confirm T1–T13 on device.
+
 | ID | Scenario | Steps | Expected |
 | --- | --- | --- | --- |
 | T1 | MIDI note playback | Connect controller, play middle C | Sound from iRig output within acceptable latency |

@@ -14,29 +14,30 @@ final class BundledInstrumentSampler {
 
     func load(pad: BundledPad, into audioEngine: AudioEngineController) throws {
         allNotesOff()
-        let bankName = pad.soundFontFileName ?? "GeneralUser-GS"
-        guard let bankURL = Bundle.main.url(
-            forResource: bankName,
-            withExtension: "sf2",
-            subdirectory: "SoundBanks"
-        ) ?? Bundle.main.url(forResource: bankName, withExtension: "sf2") else {
-            throw NSError(domain: "BundledInstrumentSampler", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Missing bundled sound bank \(bankName).sf2."
-            ])
-        }
+        let bankURL = try SoundFontFile.url(named: pad.soundFontFileName ?? "GeneralUser-GS")
 
-        try audioEngine.mutateGraph {
-            if audioEngine.engine.attachedNodes.contains(sampler) {
-                audioEngine.detach(node: sampler)
-            }
-            let newSampler = AVAudioUnitSampler()
+        let newSampler = AVAudioUnitSampler()
+        newSampler.volume = sampler.volume
+        // Load only after the unit is in a running graph. Doing this inside
+        // mutateGraph (engine stopped, sampler detached) traps in DlsCollection.
+        try audioEngine.attachAndConnect(newSampler, to: audioEngine.mainMixer)
+        do {
             try newSampler.loadSoundBankInstrument(
                 at: bankURL,
                 program: pad.gmProgram,
                 bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
                 bankLSB: UInt8(kAUSampler_DefaultBankLSB)
             )
-            newSampler.volume = sampler.volume
+        } catch {
+            audioEngine.detach(node: newSampler)
+            throw error
+        }
+
+        try audioEngine.mutateGraph {
+            let previous = sampler
+            if previous !== newSampler, audioEngine.engine.attachedNodes.contains(previous) {
+                audioEngine.detach(node: previous)
+            }
             sampler = newSampler
         }
         loadedPadID = pad.id
