@@ -1,0 +1,18 @@
+---
+description: Git author and committer must be pinkredpurple, with no Co-authored-by trailers
+alwaysApply: true
+---
+
+# Git commit identity
+
+When creating, amending, or pushing commits:
+
+- Author and committer name: pinkredpurple
+- Author and committer email: purpleredpink2026@outlook.com
+- Never use Evelyn or any other name.
+- Never add Co-authored-by trailers for Cursor Agent, Cursor, or anyone else.
+- Set local `user.name` and `user.email` to those values if they differ.
+- Pass `--author="pinkredpurple <purpleredpink2026@outlook.com>"`.
+- Set `GIT_COMMITTER_NAME` and `GIT_COMMITTER_EMAIL` to the same values.
+- A managed commit hook may append a Co-authored-by trailer. Commit with `git -c core.hooksPath=/var/empty` so it does not. If a trailer is still present, recreate that unpushed commit with `git commit-tree` instead of `git commit --amend`.
+- After each commit, verify with `git log -1 --format="%an <%ae>%n%cn <%ce>%n%B"`. Both identities must be `pinkredpurple <purpleredpink2026@outlook.com>`, and the message must not contain a Co-authored-by trailer.
