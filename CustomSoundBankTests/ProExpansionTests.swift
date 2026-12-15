@@ -70,7 +70,7 @@ final class ProExpansionTests: XCTestCase {
     }
 
     func testProductIdentifier() {
-        XCTAssertEqual(IAPProductIDs.proExpansion, "com.pinkpurplered.CustomSoundBank.pro.expansion")
+        XCTAssertEqual(IAPProductIDs.proExpansion, "com.pinkpurplered.CustomSoundBank.unlock")
     }
 }
 

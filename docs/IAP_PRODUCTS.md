@@ -6,9 +6,11 @@ Custom Sound Bank (`com.pinkpurplered.CustomSoundBank`) keeps all **117** Genera
 
 | Product ID | Type | Price (USD) | Reference name |
 |------------|------|-------------|----------------|
-| `com.pinkpurplered.CustomSoundBank.pro.expansion` | Non-Consumable | $9.99 | Pro Gig Pack |
+| `com.pinkpurplered.CustomSoundBank.unlock` | Non-Consumable (purchase type unchanged: the product ID does not state a billing period) | $4.99 | Pro Gig Pack |
 
 Use exactly these strings in App Store Connect and in code (`IAPProductIDs.swift`).
+
+StoreKit display description: “1-day trial, then all instruments and presets.” The app still ships all **117** built-in instruments free and does not add a StoreKit introductory offer. This purchase still unlocks only the Pro gig expansion.
 
 ## What Pro unlocks
 
@@ -52,7 +54,7 @@ Set environment variable `UITEST_PRO_UNLOCKED=1` to bypass StoreKit and treat Pr
 
 ## App Store Connect checklist (not done in this PR)
 
-- [ ] Create non-consumable IAP `com.pinkpurplered.CustomSoundBank.pro.expansion` at $9.99 (tier 10)
+- [ ] Create non-consumable IAP `com.pinkpurplered.CustomSoundBank.unlock` at $4.99 (billing period was not specified, so this stays a non-consumable)
 - [ ] Localized display name **Pro Gig Pack** and description (see `.storekit` localization)
 - [ ] Upload a new binary (version > 1.1) with this code
 - [ ] App Review notes: explain one-time unlock, restore path, and that free content is unchanged

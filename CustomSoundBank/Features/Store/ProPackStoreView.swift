@@ -134,7 +134,7 @@ struct ProPackStoreView: View {
                         Text("Unlock Pro — \(product.displayPrice)")
                             .frame(maxWidth: .infinity)
                     } else {
-                        Text("Unlock Pro — $9.99")
+                        Text("Unlock Pro — $4.99")
                             .frame(maxWidth: .infinity)
                     }
                 }
