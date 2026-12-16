@@ -189,8 +189,10 @@ struct PerformView: View {
 
 private struct SettingsSheet: View {
     @EnvironmentObject private var appModel: AppModel
+    @EnvironmentObject private var store: StoreKitManager
     @Environment(\.dismiss) private var dismiss
     @State private var showKeyboard = false
+    @State private var showProStore = false
 
     private var midiConnected: Bool {
         appModel.midiService.connectedSourceName != nil
@@ -269,6 +271,25 @@ private struct SettingsSheet: View {
                     Text("Use this on-screen keyboard when no MIDI controller is connected. You can also tap sound pads on Live or Samples to preview instruments.")
                 }
 
+                Section("Pro Expansion") {
+                    if store.proExpansionUnlocked {
+                        Label("Pro Gig Pack unlocked", systemImage: "checkmark.seal.fill")
+                            .foregroundStyle(.green)
+                    } else {
+                        Button {
+                            showProStore = true
+                        } label: {
+                            Label("Unlock Pro Gig Pack", systemImage: "star.fill")
+                        }
+                    }
+                    Button {
+                        Task { await store.restorePurchases() }
+                    } label: {
+                        Label("Restore Purchases", systemImage: "arrow.clockwise")
+                    }
+                    .disabled(store.isRestoring)
+                }
+
                 Section("Support") {
                     Link(destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/issues")!) {
                         Label("Support & Feedback", systemImage: "lifepreserver.fill")
@@ -319,5 +340,8 @@ private struct SettingsSheet: View {
                 ? [.large]
                 : [.medium, .large]
         )
+        .sheet(isPresented: $showProStore) {
+            ProPackStoreView().environmentObject(store)
+        }
     }
 }

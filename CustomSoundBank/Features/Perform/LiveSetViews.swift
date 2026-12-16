@@ -86,11 +86,13 @@ struct LiveSetToolbar: View {
 
 struct AddSoundSheet: View {
     @EnvironmentObject private var appModel: AppModel
+    @EnvironmentObject private var store: StoreKitManager
     @Environment(\.dismiss) private var dismiss
     @State private var searchText = ""
+    @State private var showProStore = false
 
     private var filteredPads: [BundledPad] {
-        let pads = BundledPad.catalog
+        var pads = BundledPad.accessibleCatalog(proUnlocked: store.proExpansionUnlocked)
         guard !searchText.isEmpty else { return pads }
         return pads.filter {
             $0.displayName.localizedCaseInsensitiveContains(searchText)
@@ -106,15 +108,20 @@ struct AddSoundSheet: View {
                     if !pads.isEmpty {
                         Section(category.displayName) {
                             ForEach(pads) { pad in
+                                let locked = pad.isProOnly && !store.proExpansionUnlocked
                                 soundRow(
                                     title: pad.displayName,
-                                    subtitle: pad.isLayered ? "Layered" : category.displayName,
-                                    icon: category.iconName,
+                                    subtitle: locked ? "Pro" : (pad.isLayered ? "Layered" : category.displayName),
+                                    icon: locked ? "lock.fill" : category.iconName,
                                     color: AppTheme.categoryColor(category),
                                     isInSet: appModel.isFavorite(pad: pad)
                                 ) {
-                                    appModel.addBundledPadToActiveLiveSet(pad)
-                                    dismiss()
+                                    if locked {
+                                        showProStore = true
+                                    } else {
+                                        appModel.addBundledPadToActiveLiveSet(pad)
+                                        dismiss()
+                                    }
                                 }
                             }
                         }
@@ -128,6 +135,9 @@ struct AddSoundSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
+            }
+            .sheet(isPresented: $showProStore) {
+                ProPackStoreView().environmentObject(store)
             }
         }
     }

@@ -38,66 +38,106 @@ final class LayeredInstrumentSampler {
         into audioEngine: AudioEngineController
     ) throws {
         allNotesOff()
-        try audioEngine.mutateGraph {
-            tearDownGraph(in: audioEngine)
 
-            let engine = audioEngine.engine
-            if !engine.attachedNodes.contains(layerMixer) {
-                engine.attach(layerMixer)
-            }
+        struct PreparedLayer {
+            let pad: BundledPad
+            let volume: Float
+            let vibratoProfile: LayerVibratoProfile
+            let toneProfile: LayerToneProfile
+            let bankURL: URL
+        }
 
-            for layer in layers {
-                let pad = layer.pad
-                let bankName = pad.soundFontFileName ?? "GeneralUser-GS"
-                guard let bankURL = Bundle.main.url(
-                    forResource: bankName,
-                    withExtension: "sf2",
-                    subdirectory: "SoundBanks"
-                ) ?? Bundle.main.url(forResource: bankName, withExtension: "sf2") else {
-                    throw NSError(domain: "LayeredInstrumentSampler", code: 1, userInfo: [
-                        NSLocalizedDescriptionKey: "Missing bundled sound bank \(bankName).sf2."
-                    ])
-                }
+        let prepared: [PreparedLayer] = try layers.map { layer in
+            let bankURL = try SoundFontFile.url(named: layer.pad.soundFontFileName ?? "GeneralUser-GS")
+            return PreparedLayer(
+                pad: layer.pad,
+                volume: layer.volume,
+                vibratoProfile: layer.vibratoProfile,
+                toneProfile: layer.toneProfile,
+                bankURL: bankURL
+            )
+        }
 
+        try audioEngine.attachAndConnect(layerMixer, to: audioEngine.mainMixer)
+
+        var newSamplers: [AVAudioUnitSampler] = []
+        var newEQs: [AVAudioUnitEQ?] = []
+        var newPadIDs: [String] = []
+        var newVolumes: [Float] = []
+        var newVibrato: [LayerVibratoProfile] = []
+        var newTone: [LayerToneProfile] = []
+        var newScales: [Float] = []
+        var newVibratoEngines: [WoodwindVibratoEngine?] = []
+        var pendingSampler: AVAudioUnitSampler?
+        var pendingEQ: AVAudioUnitEQ?
+
+        do {
+            for layer in prepared {
                 let sampler = AVAudioUnitSampler()
+                pendingSampler = sampler
+                let toneSettings = Self.toneSettings(for: layer.toneProfile)
+                let eq = toneSettings.flatMap { Self.makeHighCutEQ(frequency: $0.highCutHz) }
+                pendingEQ = eq
+                if let eq {
+                    try audioEngine.attachAndConnect(eq, to: layerMixer)
+                    try audioEngine.attachAndConnect(sampler, to: eq)
+                } else {
+                    try audioEngine.attachAndConnect(sampler, to: layerMixer)
+                }
                 try sampler.loadSoundBankInstrument(
-                    at: bankURL,
-                    program: pad.gmProgram,
+                    at: layer.bankURL,
+                    program: layer.pad.gmProgram,
                     bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
                     bankLSB: UInt8(kAUSampler_DefaultBankLSB)
                 )
-
-                let toneSettings = Self.toneSettings(for: layer.toneProfile)
                 applyToneSettings(toneSettings, to: sampler)
+                pendingSampler = nil
+                pendingEQ = nil
 
-                let eq = toneSettings.flatMap { Self.makeHighCutEQ(frequency: $0.highCutHz) }
-                engine.attach(sampler)
-                if let eq {
-                    engine.attach(eq)
-                    engine.connect(sampler, to: eq, format: nil)
-                    engine.connect(eq, to: layerMixer, format: nil)
-                } else {
-                    engine.connect(sampler, to: layerMixer, format: nil)
-                }
-
-                samplers.append(sampler)
-                layerEQs.append(eq)
-                layerPadIDs.append(pad.id)
-                layerVolumes.append(layer.volume)
-                vibratoProfiles.append(layer.vibratoProfile)
-                toneProfiles.append(layer.toneProfile)
-                layerVelocityScales.append(toneSettings?.velocityScale ?? 1)
-
+                newSamplers.append(sampler)
+                newEQs.append(eq)
+                newPadIDs.append(layer.pad.id)
+                newVolumes.append(layer.volume)
+                newVibrato.append(layer.vibratoProfile)
+                newTone.append(layer.toneProfile)
+                newScales.append(toneSettings?.velocityScale ?? 1)
                 if layer.vibratoProfile == .woodwind {
-                    vibratoEngines.append(WoodwindVibratoEngine(sampler: sampler))
+                    newVibratoEngines.append(WoodwindVibratoEngine(sampler: sampler))
                 } else {
-                    vibratoEngines.append(nil)
+                    newVibratoEngines.append(nil)
                 }
             }
-            applyLayerVolumes()
-            applyPerformanceControls()
+        } catch {
+            if let pendingSampler { audioEngine.detach(node: pendingSampler) }
+            if let pendingEQ { audioEngine.detach(node: pendingEQ) }
+            for sampler in newSamplers { audioEngine.detach(node: sampler) }
+            for eq in newEQs.compactMap({ $0 }) { audioEngine.detach(node: eq) }
+            throw error
         }
+
+        let previousSamplers = samplers
+        let previousEQs = layerEQs
+        for vibrato in vibratoEngines {
+            vibrato?.stop()
+        }
+        samplers = newSamplers
+        layerEQs = newEQs
+        layerPadIDs = newPadIDs
+        layerVolumes = newVolumes
+        vibratoProfiles = newVibrato
+        toneProfiles = newTone
+        layerVelocityScales = newScales
+        vibratoEngines = newVibratoEngines
+        applyLayerVolumes()
+        applyPerformanceControls()
         loadedPadID = padID
+
+        for sampler in previousSamplers {
+            audioEngine.detach(node: sampler)
+        }
+        for eq in previousEQs.compactMap({ $0 }) {
+            audioEngine.detach(node: eq)
+        }
     }
 
     func tearDown(from audioEngine: AudioEngineController) {

@@ -40,6 +40,15 @@ final class AppModel: ObservableObject {
     let audioEngine = AudioEngineController()
     let midiService = MIDIService()
     let instrumentRouter = InstrumentRouter()
+    private weak var storeKit: StoreKitManager?
+
+    var proExpansionUnlocked: Bool {
+        storeKit?.proExpansionUnlocked ?? false
+    }
+
+    func bindStoreKit(_ manager: StoreKitManager) {
+        storeKit = manager
+    }
 
     var activeLiveSet: LiveSet? {
         guard let activeLiveSetID else { return nil }
@@ -187,13 +196,20 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func canUsePad(_ pad: BundledPad) -> Bool {
+        if !pad.isProOnly { return true }
+        return proExpansionUnlocked
+    }
+
     func selectBundledPad(_ pad: BundledPad) {
+        guard canUsePad(pad) else { return }
         instrumentRouter.selectBundled(pad, layerVolumeOverrides: layerVolumeOverrides(for: pad))
         instrumentRouter.setInstrumentVolume(padVolume(for: pad))
         markLiveSetDirty()
     }
 
     func previewBundledPad(_ pad: BundledPad) {
+        guard canUsePad(pad) else { return }
         selectBundledPad(pad)
         instrumentRouter.playPreviewNote()
     }
@@ -256,6 +272,7 @@ final class AppModel: ObservableObject {
     }
 
     func addBundledPadToActiveLiveSet(_ pad: BundledPad) {
+        guard canUsePad(pad) else { return }
         if !settings.favoriteBundledPadIDs.contains(pad.id) {
             settings.favoriteBundledPadIDs.append(pad.id)
         }
@@ -278,7 +295,8 @@ final class AppModel: ObservableObject {
             return
         }
 
-        if let padID = set.selectedBundledPadID, let pad = BundledPad.pad(withID: padID) {
+        if let padID = set.selectedBundledPadID,
+           let pad = BundledPad.pad(withID: padID, proUnlocked: proExpansionUnlocked) {
             selectBundledPad(pad)
             return
         }
@@ -311,6 +329,9 @@ final class AppModel: ObservableObject {
     }
 
     func toggleFavorite(pad: BundledPad) {
+        if pad.isProOnly, !proExpansionUnlocked, !settings.favoriteBundledPadIDs.contains(pad.id) {
+            return
+        }
         if let index = settings.favoriteBundledPadIDs.firstIndex(of: pad.id) {
             settings.favoriteBundledPadIDs.remove(at: index)
         } else {
@@ -319,7 +340,23 @@ final class AppModel: ObservableObject {
     }
 
     func favoriteBundledPads() -> [BundledPad] {
-        BundledPad.pads(withIDs: settings.favoriteBundledPadIDs)
+        BundledPad.pads(withIDs: settings.favoriteBundledPadIDs, proUnlocked: proExpansionUnlocked)
+    }
+
+    // MARK: - Pro gig presets
+
+    func importGigPreset(_ template: GigPresetTemplate) -> Bool {
+        guard proExpansionUnlocked else { return false }
+        let resolved = template.resolvedFavoritePads(proUnlocked: true)
+        guard !resolved.isEmpty else { return false }
+        settings.favoriteBundledPadIDs = resolved.map(\.id)
+        if let selected = BundledPad.pad(withID: template.selectedPadID, proUnlocked: true) {
+            selectBundledPad(selected)
+        } else if let first = resolved.first {
+            selectBundledPad(first)
+        }
+        saveActiveLiveSet()
+        return true
     }
 
     private func loadLiveSets() {
@@ -391,7 +428,9 @@ final class AppModel: ObservableObject {
         var seen = Set<String>()
         return ids.compactMap { id in
             let migrated = legacyFavoritePadIDs[id] ?? id
-            guard BundledPad.pad(withID: migrated) != nil, !seen.contains(migrated) else { return nil }
+            let exists = BundledPad.pad(withID: migrated) != nil
+                || ProExpansionCatalog.pad(withID: migrated) != nil
+            guard exists, !seen.contains(migrated) else { return nil }
             seen.insert(migrated)
             return migrated
         }

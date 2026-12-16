@@ -84,6 +84,8 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
     let soundFontFileName: String?
     /// When set, this pad layers multiple instruments instead of using gmProgram/soundFontFileName.
     let layers: [LayerSpec]?
+    /// When true, instrument is part of the paid Pro expansion (never gates free catalog pads).
+    let isProOnly: Bool
 
     init(
         id: String,
@@ -91,7 +93,8 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         category: PadCategory,
         gmProgram: UInt8,
         soundFontFileName: String? = nil,
-        layers: [LayerSpec]? = nil
+        layers: [LayerSpec]? = nil,
+        isProOnly: Bool = false
     ) {
         self.id = id
         self.displayName = displayName
@@ -99,6 +102,7 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         self.gmProgram = gmProgram
         self.soundFontFileName = soundFontFileName
         self.layers = layers
+        self.isProOnly = isProOnly
     }
 
     var isLayered: Bool { layers != nil }
@@ -303,11 +307,28 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         catalog.first { $0.id == id }
     }
 
-    static func pads(for category: PadCategory) -> [BundledPad] {
-        catalog.filter { $0.category == category }
+    /// Looks up a pad in the free or Pro catalog depending on entitlement.
+    static func pad(withID id: String, proUnlocked: Bool) -> BundledPad? {
+        if let free = catalog.first(where: { $0.id == id }) {
+            return free
+        }
+        guard proUnlocked else { return nil }
+        return ProExpansionCatalog.pad(withID: id)
     }
 
-    static func pads(withIDs ids: [String]) -> [BundledPad] {
-        ids.compactMap { pad(withID: $0) }
+    static func accessibleCatalog(proUnlocked: Bool) -> [BundledPad] {
+        guard proUnlocked else { return catalog }
+        return catalog + ProExpansionCatalog.pads
     }
+
+    static func pads(for category: PadCategory, proUnlocked: Bool = true) -> [BundledPad] {
+        accessibleCatalog(proUnlocked: proUnlocked).filter { $0.category == category }
+    }
+
+    static func pads(withIDs ids: [String], proUnlocked: Bool = true) -> [BundledPad] {
+        ids.compactMap { pad(withID: $0, proUnlocked: proUnlocked) }
+    }
+
+    static var freeInstrumentCount: Int { catalog.count }
+    static var proInstrumentCount: Int { ProExpansionCatalog.pads.count }
 }

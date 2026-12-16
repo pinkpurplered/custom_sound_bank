@@ -21,6 +21,26 @@ final class AudioEngineController: ObservableObject {
         engine.connect(mainMixer, to: engine.outputNode, format: nil)
     }
 
+    /// Keeps the engine running and connects `node` before a sound-bank load.
+    /// Loading an `AVAudioUnitSampler` that is not attached to a running engine
+    /// aborts in CoreAudio `DlsCollection` (EXC_BREAKPOINT) on the iOS Simulator
+    /// instead of throwing. Successful loads still use the same bank and program.
+    func attachAndConnect(_ node: AVAudioNode, to output: AVAudioNode) throws {
+        if !engine.isRunning {
+            try start()
+        }
+        if !engine.attachedNodes.contains(output) {
+            engine.attach(output)
+        }
+        if !engine.attachedNodes.contains(node) {
+            engine.attach(node)
+        }
+        let outputs = engine.outputConnectionPoints(for: node, outputBus: 0)
+        if !outputs.contains(where: { $0.node === output }) {
+            engine.connect(node, to: output, format: nil)
+        }
+    }
+
     func start() throws {
         try configurePerformanceSession()
 
