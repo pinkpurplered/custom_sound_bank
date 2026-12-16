@@ -10,7 +10,11 @@ Custom Sound Bank (`com.pinkpurplered.CustomSoundBank`) keeps all **117** Genera
 
 Use exactly these strings in App Store Connect and in code (`IAPProductIDs.swift`).
 
-StoreKit display description: “1-day trial, then all instruments and presets.” The app still ships all **117** built-in instruments free and does not add a StoreKit introductory offer. This purchase still unlocks only the Pro gig expansion.
+StoreKit display description: “One-time unlock. Built-in sounds stay free.”
+
+A 1-day trial cannot be attached to this product. StoreKit introductory offers, promotional offers, and offer codes apply to auto-renewable subscriptions and require a billing period. `com.pinkpurplered.CustomSoundBank.unlock` does not state one, and this product stays a non-consumable. The app does not grant a local trial either.
+
+The in-app store already says “One-time unlock. All 117 built-in sounds stay free forever.” That sentence was left as-is. The 117 built-in instruments stay free. This purchase still unlocks only the Pro gig expansion.
 
 ## What Pro unlocks
 
