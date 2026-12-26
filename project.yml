@@ -30,6 +30,7 @@ targets:
       properties:
         CFBundleDisplayName: Custom Sound Bank
         ITSAppUsesNonExemptEncryption: false
+        NSMicrophoneUsageDescription: Custom Sound Bank records one note so it can generate the other pitches for a custom sound. Recordings stay on this iPhone.
         UIRequiresFullScreen: true
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:

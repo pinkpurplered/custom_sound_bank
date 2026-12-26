@@ -105,7 +105,7 @@ struct AddSoundSheet: View {
         guard !searchText.isEmpty else { return pads }
         return pads.filter {
             $0.displayName.localizedCaseInsensitiveContains(searchText)
-            || ($0.isLayered ? "layer stack" : "imported").localizedCaseInsensitiveContains(searchText)
+            || ($0.isLayered ? "layer stack" : ($0.isRecordedSample ? "recorded" : "imported")).localizedCaseInsensitiveContains(searchText)
         }
     }
 
@@ -117,8 +117,8 @@ struct AddSoundSheet: View {
                         ForEach(filteredUserPads) { pad in
                             soundRow(
                                 title: pad.displayName,
-                                subtitle: pad.isLayered ? "Layer Stack" : "Imported SoundFont",
-                                icon: pad.isLayered ? "square.stack.3d.up" : "waveform",
+                                subtitle: pad.isLayered ? "Layer Stack" : (pad.isRecordedSample ? "Recorded Sound" : "Imported SoundFont"),
+                                icon: pad.isLayered ? "square.stack.3d.up" : (pad.isRecordedSample ? "mic.fill" : "waveform"),
                                 color: AppTheme.accent,
                                 isInSet: appModel.isFavorite(pad: pad)
                             ) {

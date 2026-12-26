@@ -17,6 +17,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var startupError: String?
     @Published private(set) var customLayerStacks: [CustomLayerStack] = []
     @Published private(set) var importedSoundFonts: [ImportedSoundFont] = []
+    @Published private(set) var recordedSampleSounds: [RecordedSampleSound] = []
     @Published var userSoundError: String?
 
     private var cancellables = Set<AnyCancellable>()
@@ -349,7 +350,9 @@ final class AppModel: ObservableObject {
     }
 
     var userSoundPads: [BundledPad] {
-        customLayerStacks.map { $0.asPad() } + importedSoundFonts.map { $0.asPad() }
+        customLayerStacks.map { $0.asPad() }
+            + importedSoundFonts.map { $0.asPad() }
+            + recordedSampleSounds.map { $0.asPad() }
     }
 
     func customLayerStack(for pad: BundledPad) -> CustomLayerStack? {
@@ -424,16 +427,54 @@ final class AppModel: ObservableObject {
         try? persistUserSounds()
     }
 
+    // MARK: - Recorded samples
+
+    func saveRecordedSound(name: String, rootNote: UInt8, recordingURL: URL) async throws {
+        let recorded = try await Task.detached(priority: .userInitiated) {
+            try UserSoundLibrary.createRecordedSound(
+                name: name,
+                rootNote: rootNote,
+                recordingURL: recordingURL
+            )
+        }.value
+        recordedSampleSounds.append(recorded)
+        try persistUserSounds()
+        recoverAudio()
+        applyActiveLiveSetSelection()
+    }
+
+    func renameRecordedSound(id: UUID, name: String) throws {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw UserSoundLibraryError.emptyName }
+        guard let index = recordedSampleSounds.firstIndex(where: { $0.id == id }) else { return }
+        recordedSampleSounds[index].name = trimmed
+        try persistUserSounds()
+        reloadSelectedUserSoundIfNeeded()
+    }
+
+    func deleteRecordedSound(id: UUID) {
+        guard let recorded = recordedSampleSounds.first(where: { $0.id == id }) else { return }
+        recordedSampleSounds.removeAll { $0.id == id }
+        UserSoundLibrary.deleteRecordedFolder(named: recorded.folderName)
+        removeUserSoundFromLiveSets(padID: recorded.padID)
+        try? persistUserSounds()
+    }
+
     private func loadUserSounds() {
         let snapshot = UserSoundLibrary.load()
         customLayerStacks = snapshot.stacks
         importedSoundFonts = snapshot.imports
+        recordedSampleSounds = snapshot.recordings
         UserSoundCatalog.replace(userSoundPads)
     }
 
     private func persistUserSounds() throws {
         try UserSoundLibrary.save(
-            UserSoundLibrarySnapshot(stacks: customLayerStacks, imports: importedSoundFonts)
+            UserSoundLibrarySnapshot(
+                stacks: customLayerStacks,
+                imports: importedSoundFonts,
+                recordings: recordedSampleSounds
+            )
         )
         objectWillChange.send()
     }

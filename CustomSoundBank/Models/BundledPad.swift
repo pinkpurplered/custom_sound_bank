@@ -90,8 +90,10 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
     let importedSoundFontFileName: String?
     /// SoundFont bank used when loading an imported file.
     let soundFontBank: UInt16
-    /// Custom layer stack or imported SoundFont created by the user.
+    /// Custom layer stack, imported SoundFont, or recorded sample created by the user.
     let isUserSound: Bool
+    /// Folder name inside the app's recorded-sample directory.
+    let recordedSampleFolderName: String?
 
     init(
         id: String,
@@ -103,7 +105,8 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         isProOnly: Bool = false,
         importedSoundFontFileName: String? = nil,
         soundFontBank: UInt16 = 0,
-        isUserSound: Bool = false
+        isUserSound: Bool = false,
+        recordedSampleFolderName: String? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -115,7 +118,10 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         self.importedSoundFontFileName = importedSoundFontFileName
         self.soundFontBank = soundFontBank
         self.isUserSound = isUserSound
+        self.recordedSampleFolderName = recordedSampleFolderName
     }
+
+    var isRecordedSample: Bool { recordedSampleFolderName != nil }
 
     var isLayered: Bool { layers != nil }
 

@@ -6,7 +6,9 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
     private let lock = NSLock()
     private let bundledSampler = BundledInstrumentSampler()
     private let layeredSampler = LayeredInstrumentSampler()
+    private let sampledPlayer = SampledRecordingPlayer()
     private var usingLayeredSampler = false
+    private var usingSampledPlayer = false
     private weak var audioEngine: AudioEngineController?
     private var selectedInstrument: SelectedInstrument = .bundled(BundledPad.defaultPad)
     private var sustainDown = false
@@ -38,7 +40,17 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
             ])
         }
         allNotesOffLocked()
-        if let layerSpecs = pad.layers {
+        if let folderName = pad.recordedSampleFolderName {
+            layeredSampler.tearDown(from: audioEngine)
+            try sampledPlayer.load(
+                padID: pad.id,
+                directory: UserSoundLibrary.recordedFolder(named: folderName),
+                into: audioEngine
+            )
+            try audioEngine.connectInstrument(sampledPlayer.node)
+            usingLayeredSampler = false
+            usingSampledPlayer = true
+        } else if let layerSpecs = pad.layers {
             let resolvedLayers = layerSpecs.compactMap { spec -> (pad: BundledPad, volume: Float, vibratoProfile: LayerVibratoProfile, toneProfile: LayerToneProfile)? in
                 guard let layerPad = BundledPad.pad(withID: spec.padID) else { return nil }
                 let volume = layerVolumeOverrides[spec.padID] ?? spec.volume
@@ -52,11 +64,15 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
             try layeredSampler.load(padID: pad.id, layers: resolvedLayers, into: audioEngine)
             try audioEngine.connectInstrument(layeredSampler.node)
             usingLayeredSampler = true
+            usingSampledPlayer = false
+            sampledPlayer.tearDown(from: audioEngine)
         } else {
             layeredSampler.tearDown(from: audioEngine)
+            sampledPlayer.tearDown(from: audioEngine)
             try bundledSampler.load(pad: pad, into: audioEngine)
             try audioEngine.connectInstrument(bundledSampler.node)
             usingLayeredSampler = false
+            usingSampledPlayer = false
         }
         selectedInstrument = .bundled(pad)
         applyInstrumentVolumeLocked()
@@ -150,7 +166,9 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
     private func noteOnLocked(note: UInt8, velocity: UInt8) {
         sustainedNotes.remove(note)
         let transposedNote = transposed(note)
-        if usingLayeredSampler {
+        if usingSampledPlayer {
+            sampledPlayer.noteOn(note: transposedNote, velocity: velocity)
+        } else if usingLayeredSampler {
             layeredSampler.noteOn(note: transposedNote, velocity: velocity)
         } else {
             bundledSampler.noteOn(note: transposedNote, velocity: velocity)
@@ -163,7 +181,9 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
             return
         }
         let transposedNote = transposed(note)
-        if usingLayeredSampler {
+        if usingSampledPlayer {
+            sampledPlayer.noteOff(note: transposedNote)
+        } else if usingLayeredSampler {
             layeredSampler.noteOff(note: transposedNote)
         } else {
             bundledSampler.noteOff(note: transposedNote)
@@ -188,10 +208,13 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
         sustainDown = false
         bundledSampler.allNotesOff()
         layeredSampler.allNotesOff()
+        sampledPlayer.allNotesOff()
     }
 
     private func applyInstrumentVolumeLocked() {
-        if usingLayeredSampler {
+        if usingSampledPlayer {
+            sampledPlayer.setVolume(instrumentVolume)
+        } else if usingLayeredSampler {
             layeredSampler.setVolume(instrumentVolume)
         } else {
             bundledSampler.setVolume(instrumentVolume)
@@ -204,7 +227,9 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
     }
 
     private func applyModulationLocked() {
-        if usingLayeredSampler {
+        if usingSampledPlayer {
+            return
+        } else if usingLayeredSampler {
             layeredSampler.setModulation(modulation)
         } else {
             bundledSampler.setModulation(modulation)
@@ -212,7 +237,9 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
     }
 
     private func applyPitchBendLocked() {
-        if usingLayeredSampler {
+        if usingSampledPlayer {
+            return
+        } else if usingLayeredSampler {
             layeredSampler.setPitchBend(pitchBend)
         } else {
             bundledSampler.setPitchBend(pitchBend)

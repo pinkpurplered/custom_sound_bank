@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import CustomSoundBank
 
@@ -113,6 +114,71 @@ final class CustomSoundFunctionTests: XCTestCase {
     func testFreeCatalogCountStill117() {
         XCTAssertEqual(BundledPad.catalog.count, 117)
         XCTAssertEqual(BundledPad.freeInstrumentCount, 117)
+    }
+
+    func testDefaultRecordedRootIsMiddleC() {
+        XCTAssertEqual(PitchShiftGenerator.defaultRootNote, 60)
+    }
+
+    func testPitchShiftOctaveHalvesSampleLength() throws {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+        let frames: AVAudioFrameCount = 4_410
+        let source = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
+        source.frameLength = frames
+        let channel = source.floatChannelData![0]
+        for i in 0..<Int(frames) {
+            channel[i] = sin(Float(i) * 0.1)
+        }
+
+        let shifted = try PitchShiftGenerator.resample(source, from: 60, to: 72)
+        XCTAssertEqual(Int(shifted.frameLength), 2_205)
+    }
+
+    func testPitchGenerationWritesKeyboardRange() throws {
+        let sourceURL = FileManager.default.temporaryDirectory.appendingPathComponent("csb-src-\(UUID().uuidString).caf")
+        let outputDir = FileManager.default.temporaryDirectory.appendingPathComponent("csb-gen-\(UUID().uuidString)", isDirectory: true)
+        defer {
+            try? FileManager.default.removeItem(at: sourceURL)
+            try? FileManager.default.removeItem(at: outputDir)
+        }
+
+        let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+        let frames: AVAudioFrameCount = 2_205
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
+        buffer.frameLength = frames
+        let channel = buffer.floatChannelData![0]
+        for i in 0..<Int(frames) {
+            channel[i] = sin(Float(i) * 0.08)
+        }
+        let file = try AVAudioFile(forWriting: sourceURL, settings: format.settings)
+        try file.write(from: buffer)
+
+        try PitchShiftGenerator.generate(from: sourceURL, rootNote: 60, into: outputDir)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: PitchShiftGenerator.sampleURL(note: 0, in: outputDir).path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: PitchShiftGenerator.sampleURL(note: 60, in: outputDir).path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: PitchShiftGenerator.sampleURL(note: 127, in: outputDir).path))
+    }
+
+    func testRecordedPadLookupDoesNotRequirePro() {
+        let recorded = RecordedSampleSound(
+            id: UUID(),
+            name: "My Note",
+            rootMIDINote: 60,
+            folderName: "demo"
+        )
+        let pad = recorded.asPad()
+        UserSoundCatalog.replace([pad])
+        XCTAssertEqual(BundledPad.pad(withID: pad.id, proUnlocked: false)?.recordedSampleFolderName, "demo")
+        XCTAssertTrue(pad.isRecordedSample)
+        XCTAssertFalse(pad.isProOnly)
+    }
+
+    func testLegacyLibrarySnapshotDecodesWithoutRecordings() throws {
+        let json = """
+        {"stacks":[],"imports":[]}
+        """.data(using: .utf8)!
+        let snapshot = try JSONDecoder().decode(UserSoundLibrarySnapshot.self, from: json)
+        XCTAssertTrue(snapshot.recordings.isEmpty)
     }
 
     private static func makeSoundFont(presets: [(String, UInt16, UInt16)]) -> Data {

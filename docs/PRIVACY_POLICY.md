@@ -1,6 +1,6 @@
 # Privacy Policy — Custom Sound Bank
 
-**Last updated:** August 17, 2026
+**Last updated:** December 26, 2026
 
 Custom Sound Bank ("the app") is developed by PinkPurpleRed. This policy explains what data the app handles.
 
@@ -21,7 +21,8 @@ This data never leaves your device unless you back up your iPhone through iCloud
 ## Audio and MIDI
 
 - The app plays bundled soundfonts and responds to MIDI input from connected controllers.
-- The app does **not** record your microphone or upload audio.
+- If you record a note for a custom sound, the microphone is used only for that recording. The audio stays on this iPhone and is not uploaded.
+- Custom sounds, imported SoundFonts, and recorded samples are stored in the app's own storage.
 - MIDI events are processed in real time on device and are not logged to a server.
 
 ## Third-party services

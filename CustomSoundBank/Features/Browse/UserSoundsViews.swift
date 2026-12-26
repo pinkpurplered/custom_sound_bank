@@ -19,6 +19,9 @@ struct UserSoundsSection: View {
     @State private var editingImport: ImportedSoundFont?
     @State private var stackPendingDelete: CustomLayerStack?
     @State private var importPendingDelete: ImportedSoundFont?
+    @State private var showRecorder = false
+    @State private var editingRecorded: RecordedSampleSound?
+    @State private var recordedPendingDelete: RecordedSampleSound?
 
     private let columns = [
         GridItem(.flexible(), spacing: 12),
@@ -40,6 +43,14 @@ struct UserSoundsSection: View {
         }
     }
 
+    private var filteredRecordings: [RecordedSampleSound] {
+        let query = searchText.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return appModel.recordedSampleSounds }
+        return appModel.recordedSampleSounds.filter {
+            $0.name.localizedCaseInsensitiveContains(query)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
@@ -50,7 +61,7 @@ struct UserSoundsSection: View {
                 Spacer()
             }
 
-            Text("Build a layer stack from 2 to 4 bundled instruments, or import your own .sf2 file.")
+            Text("Build a layer stack from 2 to 4 bundled instruments, import your own .sf2 file, or record one note and play it at other pitches.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -77,7 +88,17 @@ struct UserSoundsSection: View {
                 .tint(AppTheme.accent)
             }
 
-            if filteredStacks.isEmpty && filteredImports.isEmpty {
+            Button {
+                showRecorder = true
+            } label: {
+                Label("Record a Note", systemImage: "mic.fill")
+                    .font(.caption.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(AppTheme.accent)
+
+            if filteredStacks.isEmpty && filteredImports.isEmpty && filteredRecordings.isEmpty {
                 Text(searchText.isEmpty ? "No custom sounds yet." : "No matching custom sounds.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -115,6 +136,21 @@ struct UserSoundsSection: View {
                     }
                 }
             }
+
+            if !filteredRecordings.isEmpty {
+                Text("Recorded Sounds")
+                    .font(.subheadline.weight(.semibold))
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(filteredRecordings) { recorded in
+                        userSoundCard(
+                            pad: recorded.asPad(),
+                            subtitle: "Root \(MIDIUtilities.noteName(for: recorded.rootMIDINote))",
+                            onEdit: { editingRecorded = recorded },
+                            onDelete: { recordedPendingDelete = recorded }
+                        )
+                    }
+                }
+            }
         }
         .sheet(isPresented: $showStackEditor) {
             CustomLayerStackEditor(existing: editingStack)
@@ -127,6 +163,14 @@ struct UserSoundsSection: View {
         }
         .sheet(item: $editingImport) { imported in
             ImportedSoundEditor(imported: imported)
+                .environmentObject(appModel)
+        }
+        .sheet(isPresented: $showRecorder) {
+            RecordNoteSheet()
+                .environmentObject(appModel)
+        }
+        .sheet(item: $editingRecorded) { recorded in
+            RecordedSoundEditor(recorded: recorded)
                 .environmentObject(appModel)
         }
         .fileImporter(
@@ -163,6 +207,20 @@ struct UserSoundsSection: View {
             Button("Cancel", role: .cancel) { importPendingDelete = nil }
         } message: {
             Text(importPendingDelete?.name ?? "")
+        }
+        .alert("Delete Recorded Sound?", isPresented: Binding(
+            get: { recordedPendingDelete != nil },
+            set: { if !$0 { recordedPendingDelete = nil } }
+        )) {
+            Button("Delete", role: .destructive) {
+                if let recorded = recordedPendingDelete {
+                    appModel.deleteRecordedSound(id: recorded.id)
+                }
+                recordedPendingDelete = nil
+            }
+            Button("Cancel", role: .cancel) { recordedPendingDelete = nil }
+        } message: {
+            Text(recordedPendingDelete?.name ?? "")
         }
         .alert("Could Not Use SoundFont", isPresented: Binding(
             get: { appModel.userSoundError != nil },
