@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum AppTheme {
     static let accent = Color(red: 0.35, green: 0.55, blue: 0.95)
@@ -321,14 +322,98 @@ private struct PianoKeyView: View {
             }
         }
         .frame(width: width, height: height)
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in
-                    if !isPressed { isPressed = true; onPress() }
+        .overlay {
+            PianoKeyTouchRepresentable(
+                onPress: {
+                    if !isPressed {
+                        isPressed = true
+                        onPress()
+                    }
+                },
+                onRelease: {
+                    if isPressed {
+                        isPressed = false
+                        onRelease()
+                    }
                 }
-                .onEnded { _ in
-                    if isPressed { isPressed = false; onRelease() }
-                }
-        )
+            )
+        }
+    }
+}
+
+/// UIKit touch delivery so a Form/scroll view cannot hold note-on until the finger moves.
+private struct PianoKeyTouchRepresentable: UIViewRepresentable {
+    var onPress: () -> Void
+    var onRelease: () -> Void
+
+    func makeUIView(context: Context) -> PianoKeyTouchUIView {
+        let view = PianoKeyTouchUIView()
+        view.backgroundColor = .clear
+        view.isMultipleTouchEnabled = true
+        view.isExclusiveTouch = false
+        view.onPress = onPress
+        view.onRelease = onRelease
+        return view
+    }
+
+    func updateUIView(_ uiView: PianoKeyTouchUIView, context: Context) {
+        uiView.onPress = onPress
+        uiView.onRelease = onRelease
+    }
+
+    static func dismantleUIView(_ uiView: PianoKeyTouchUIView, coordinator: ()) {
+        uiView.releaseIfNeeded()
+    }
+}
+
+private final class PianoKeyTouchUIView: UIView {
+    var onPress: (() -> Void)?
+    var onRelease: (() -> Void)?
+    private var activeTouches = Set<UITouch>()
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        enableImmediateTouchesInEnclosingScrollView()
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        let wasIdle = activeTouches.isEmpty
+        activeTouches.formUnion(touches)
+        if wasIdle {
+            onPress?()
+        }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        finish(touches)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        finish(touches)
+    }
+
+    func releaseIfNeeded() {
+        guard !activeTouches.isEmpty else { return }
+        activeTouches.removeAll()
+        onRelease?()
+    }
+
+    private func finish(_ touches: Set<UITouch>) {
+        activeTouches.subtract(touches)
+        if activeTouches.isEmpty {
+            onRelease?()
+        }
+    }
+
+    private func enableImmediateTouchesInEnclosingScrollView() {
+        var current: UIView? = superview
+        while let view = current {
+            if let scrollView = view as? UIScrollView {
+                // Form delays content touches; without this, note-on can wait for movement.
+                scrollView.delaysContentTouches = false
+                return
+            }
+            current = view.superview
+        }
     }
 }
