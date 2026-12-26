@@ -25,7 +25,7 @@ final class AudioEngineController: ObservableObject {
     /// Loading an `AVAudioUnitSampler` that is not attached to a running engine
     /// aborts in CoreAudio `DlsCollection` (EXC_BREAKPOINT) on the iOS Simulator
     /// instead of throwing. Successful loads still use the same bank and program.
-    func attachAndConnect(_ node: AVAudioNode, to output: AVAudioNode) throws {
+    func attachAndConnect(_ node: AVAudioNode, to output: AVAudioNode, format: AVAudioFormat? = nil) throws {
         if !engine.isRunning {
             try start()
         }
@@ -36,8 +36,15 @@ final class AudioEngineController: ObservableObject {
             engine.attach(node)
         }
         let outputs = engine.outputConnectionPoints(for: node, outputBus: 0)
-        if !outputs.contains(where: { $0.node === output }) {
-            engine.connect(node, to: output, format: nil)
+        let connectedToOutput = outputs.contains(where: { $0.node === output })
+        if connectedToOutput, let format {
+            let current = node.outputFormat(forBus: 0)
+            if current.channelCount != format.channelCount || current.sampleRate != format.sampleRate {
+                engine.disconnectNodeOutput(node)
+                engine.connect(node, to: output, format: format)
+            }
+        } else if !connectedToOutput {
+            engine.connect(node, to: output, format: format)
         }
     }
 

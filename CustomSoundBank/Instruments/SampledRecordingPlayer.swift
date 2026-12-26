@@ -32,6 +32,11 @@ final class SampledRecordingPlayer {
                 continue
             }
             try file.read(into: buffer)
+            if let existing = loaded.values.first,
+               existing.format.channelCount != buffer.format.channelCount
+                || existing.format.sampleRate != buffer.format.sampleRate {
+                continue
+            }
             loaded[note] = buffer
         }
         guard !loaded.isEmpty else {
@@ -40,22 +45,38 @@ final class SampledRecordingPlayer {
             ])
         }
 
-        try audioEngine.attachAndConnect(mixer, to: audioEngine.mainMixer)
-        if players.isEmpty {
-            for _ in 0..<Self.voiceCount {
-                let player = AVAudioPlayerNode()
-                try audioEngine.attachAndConnect(player, to: mixer)
-                players.append(player)
-            }
-        } else {
-            for player in players where !audioEngine.engine.attachedNodes.contains(player) {
-                try audioEngine.attachAndConnect(player, to: mixer)
-            }
+        guard let playbackFormat = loaded.values.first?.format else {
+            throw NSError(domain: "SampledRecordingPlayer", code: 1, userInfo: [
+                NSLocalizedDescriptionKey: "This recorded sound has no playable pitches."
+            ])
         }
+
+        try audioEngine.attachAndConnect(mixer, to: audioEngine.mainMixer)
+        try connectPlayers(using: playbackFormat, to: mixer, into: audioEngine)
 
         buffers = loaded
         loadedPadID = padID
         mixer.outputVolume = masterVolume
+    }
+
+    /// Recorded CAFs are mono. Connecting player nodes with `format: nil` leaves
+    /// them stereo, and `scheduleBuffer` then raises an uncaught exception.
+    private func connectPlayers(
+        using format: AVAudioFormat,
+        to mixer: AVAudioMixerNode,
+        into audioEngine: AudioEngineController
+    ) throws {
+        if players.isEmpty {
+            for _ in 0..<Self.voiceCount {
+                let player = AVAudioPlayerNode()
+                try audioEngine.attachAndConnect(player, to: mixer, format: format)
+                players.append(player)
+            }
+        } else {
+            for player in players {
+                try audioEngine.attachAndConnect(player, to: mixer, format: format)
+            }
+        }
     }
 
     func tearDown(from audioEngine: AudioEngineController) {
@@ -76,6 +97,11 @@ final class SampledRecordingPlayer {
         nextPlayerIndex = (nextPlayerIndex + 1) % players.count
         player.stop()
         player.volume = MIDIUtilities.clampVelocity(velocity)
+        let outputFormat = player.outputFormat(forBus: 0)
+        guard outputFormat.channelCount == buffer.format.channelCount,
+              outputFormat.sampleRate == buffer.format.sampleRate else {
+            return
+        }
         player.scheduleBuffer(buffer, at: nil, options: [])
         player.play()
         activePlayers[note] = player
