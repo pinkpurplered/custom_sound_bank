@@ -45,6 +45,16 @@ struct BrowsePadsView: View {
         return pads
     }
 
+    private var filteredUserPads: [BundledPad] {
+        var pads = appModel.userSoundPads
+        if isSearching {
+            pads = pads.filter {
+                $0.displayName.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+        return pads
+    }
+
     private var visibleCategories: [PadCategory] {
         if let selectedCategory { return [selectedCategory] }
         if isSearching {
@@ -65,7 +75,9 @@ struct BrowsePadsView: View {
                     }
                     categoryFilterBar
 
-                    if isSearching && filteredBundledPads.isEmpty && filteredProPads.isEmpty {
+                    UserSoundsSection(previewingID: $previewingID, searchText: searchText)
+
+                    if isSearching && filteredBundledPads.isEmpty && filteredProPads.isEmpty && filteredUserPads.isEmpty {
                         ContentUnavailableView.search(text: searchText)
                             .padding(.top, 40)
                     } else {

@@ -14,7 +14,19 @@ final class BundledInstrumentSampler {
 
     func load(pad: BundledPad, into audioEngine: AudioEngineController) throws {
         allNotesOff()
-        let bankURL = try SoundFontFile.url(named: pad.soundFontFileName ?? "GeneralUser-GS")
+        let bankURL: URL
+        let bankMSB: UInt8
+        let bankLSB: UInt8
+        if let importedName = pad.importedSoundFontFileName {
+            bankURL = try SoundFontFile.importedURL(named: importedName)
+            let banks = SoundFontFile.samplerBankBytes(for: pad.soundFontBank)
+            bankMSB = banks.msb
+            bankLSB = banks.lsb
+        } else {
+            bankURL = try SoundFontFile.url(named: pad.soundFontFileName ?? "GeneralUser-GS")
+            bankMSB = UInt8(kAUSampler_DefaultMelodicBankMSB)
+            bankLSB = UInt8(kAUSampler_DefaultBankLSB)
+        }
 
         let newSampler = AVAudioUnitSampler()
         newSampler.volume = sampler.volume
@@ -25,8 +37,8 @@ final class BundledInstrumentSampler {
             try newSampler.loadSoundBankInstrument(
                 at: bankURL,
                 program: pad.gmProgram,
-                bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
-                bankLSB: UInt8(kAUSampler_DefaultBankLSB)
+                bankMSB: bankMSB,
+                bankLSB: bankLSB
             )
         } catch {
             audioEngine.detach(node: newSampler)

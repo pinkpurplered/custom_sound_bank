@@ -100,9 +100,35 @@ struct AddSoundSheet: View {
         }
     }
 
+    private var filteredUserPads: [BundledPad] {
+        let pads = appModel.userSoundPads
+        guard !searchText.isEmpty else { return pads }
+        return pads.filter {
+            $0.displayName.localizedCaseInsensitiveContains(searchText)
+            || ($0.isLayered ? "layer stack" : "imported").localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
     var body: some View {
         NavigationStack {
             List {
+                if !filteredUserPads.isEmpty {
+                    Section("My Sounds") {
+                        ForEach(filteredUserPads) { pad in
+                            soundRow(
+                                title: pad.displayName,
+                                subtitle: pad.isLayered ? "Layer Stack" : "Imported SoundFont",
+                                icon: pad.isLayered ? "square.stack.3d.up" : "waveform",
+                                color: AppTheme.accent,
+                                isInSet: appModel.isFavorite(pad: pad)
+                            ) {
+                                appModel.addBundledPadToActiveLiveSet(pad)
+                                dismiss()
+                            }
+                        }
+                    }
+                }
+
                 ForEach(PadCategory.allCases) { category in
                     let pads = filteredPads.filter { $0.category == category }
                     if !pads.isEmpty {

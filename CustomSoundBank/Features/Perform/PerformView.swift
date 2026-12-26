@@ -317,7 +317,7 @@ private struct SettingsSheet: View {
                             value: appModel.instrumentRouter.activeNotes.sorted().map(MIDIUtilities.noteName).joined(separator: ", ")
                         )
                     }
-                    if let error = appModel.startupError ?? appModel.instrumentRouter.lastError ?? appModel.midiService.lastError {
+                    if let error = appModel.startupError ?? appModel.instrumentRouter.lastError ?? appModel.midiService.lastError ?? appModel.userSoundError {
                         Text(error).foregroundStyle(.red).font(.footnote)
                     }
                 }

@@ -6,6 +6,7 @@ enum AppTab: Hashable {
 }
 
 struct ContentView: View {
+    @EnvironmentObject private var appModel: AppModel
     @State private var selectedTab = AppTab.live
 
     var body: some View {
@@ -24,6 +25,14 @@ struct ContentView: View {
         }
         .tint(AppTheme.accent)
         .onAppear(perform: applyUITestLaunchState)
+        .alert("Could Not Load Sound", isPresented: Binding(
+            get: { appModel.instrumentRouter.lastError != nil },
+            set: { if !$0 { appModel.instrumentRouter.clearLastError() } }
+        )) {
+            Button("OK", role: .cancel) { appModel.instrumentRouter.clearLastError() }
+        } message: {
+            Text(appModel.instrumentRouter.lastError ?? "")
+        }
     }
 
     private func applyUITestLaunchState() {

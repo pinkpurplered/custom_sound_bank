@@ -34,6 +34,10 @@ final class InstrumentRouter: ObservableObject {
         }
     }
 
+    func clearLastError() {
+        lastError = nil
+    }
+
     func setInstrumentVolume(_ volume: Float) {
         performanceCore.setInstrumentVolume(volume)
     }

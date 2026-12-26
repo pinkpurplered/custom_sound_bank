@@ -86,6 +86,12 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
     let layers: [LayerSpec]?
     /// When true, instrument is part of the paid Pro expansion (never gates free catalog pads).
     let isProOnly: Bool
+    /// File name inside the app's imported SoundFont directory.
+    let importedSoundFontFileName: String?
+    /// SoundFont bank used when loading an imported file.
+    let soundFontBank: UInt16
+    /// Custom layer stack or imported SoundFont created by the user.
+    let isUserSound: Bool
 
     init(
         id: String,
@@ -94,7 +100,10 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         gmProgram: UInt8,
         soundFontFileName: String? = nil,
         layers: [LayerSpec]? = nil,
-        isProOnly: Bool = false
+        isProOnly: Bool = false,
+        importedSoundFontFileName: String? = nil,
+        soundFontBank: UInt16 = 0,
+        isUserSound: Bool = false
     ) {
         self.id = id
         self.displayName = displayName
@@ -103,6 +112,9 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         self.soundFontFileName = soundFontFileName
         self.layers = layers
         self.isProOnly = isProOnly
+        self.importedSoundFontFileName = importedSoundFontFileName
+        self.soundFontBank = soundFontBank
+        self.isUserSound = isUserSound
     }
 
     var isLayered: Bool { layers != nil }
@@ -304,13 +316,16 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
     ]
 
     static func pad(withID id: String) -> BundledPad? {
-        catalog.first { $0.id == id }
+        catalog.first { $0.id == id } ?? UserSoundCatalog.pad(withID: id)
     }
 
     /// Looks up a pad in the free or Pro catalog depending on entitlement.
     static func pad(withID id: String, proUnlocked: Bool) -> BundledPad? {
         if let free = catalog.first(where: { $0.id == id }) {
             return free
+        }
+        if let user = UserSoundCatalog.pad(withID: id) {
+            return user
         }
         guard proUnlocked else { return nil }
         return ProExpansionCatalog.pad(withID: id)

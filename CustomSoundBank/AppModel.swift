@@ -15,6 +15,9 @@ final class AppModel: ObservableObject {
     @Published private(set) var activeLiveSetID: UUID?
     @Published private(set) var liveSetIsDirty = false
     @Published private(set) var startupError: String?
+    @Published private(set) var customLayerStacks: [CustomLayerStack] = []
+    @Published private(set) var importedSoundFonts: [ImportedSoundFont] = []
+    @Published var userSoundError: String?
 
     private var cancellables = Set<AnyCancellable>()
     private var isApplyingLiveSet = false
@@ -59,8 +62,10 @@ final class AppModel: ObservableObject {
         if ProcessInfo.processInfo.environment["UITEST_RESET_STATE"] == "1",
            let bundleID = Bundle.main.bundleIdentifier {
             UserDefaults.standard.removePersistentDomain(forName: bundleID)
+            UserSoundLibrary.resetStorage()
         }
 
+        loadUserSounds()
         loadLiveSets()
         instrumentRouter.setTransposeSemitones(settings.transposeSemitones)
 
@@ -343,6 +348,123 @@ final class AppModel: ObservableObject {
         BundledPad.pads(withIDs: settings.favoriteBundledPadIDs, proUnlocked: proExpansionUnlocked)
     }
 
+    var userSoundPads: [BundledPad] {
+        customLayerStacks.map { $0.asPad() } + importedSoundFonts.map { $0.asPad() }
+    }
+
+    func customLayerStack(for pad: BundledPad) -> CustomLayerStack? {
+        customLayerStacks.first { $0.padID == pad.id }
+    }
+
+    func importedSoundFont(for pad: BundledPad) -> ImportedSoundFont? {
+        importedSoundFonts.first { $0.padID == pad.id }
+    }
+
+    // MARK: - Custom layer stacks
+
+    func saveCustomLayerStack(id: UUID?, name: String, layers: [CustomLayer]) throws {
+        let validated = try UserSoundLibrary.validateStack(name: name, layers: layers)
+        if let id, let index = customLayerStacks.firstIndex(where: { $0.id == id }) {
+            customLayerStacks[index].name = validated.name
+            customLayerStacks[index].layers = validated.layers
+        } else {
+            customLayerStacks.append(
+                CustomLayerStack(id: id ?? UUID(), name: validated.name, layers: validated.layers)
+            )
+        }
+        try persistUserSounds()
+        reloadSelectedUserSoundIfNeeded()
+    }
+
+    func deleteCustomLayerStack(id: UUID) {
+        guard let stack = customLayerStacks.first(where: { $0.id == id }) else { return }
+        customLayerStacks.removeAll { $0.id == id }
+        removeUserSoundFromLiveSets(padID: stack.padID)
+        try? persistUserSounds()
+    }
+
+    // MARK: - Imported SoundFonts
+
+    @discardableResult
+    func importSoundFont(from url: URL) throws -> ImportedSoundFont {
+        do {
+            let imported = try UserSoundLibrary.importSoundFont(from: url)
+            importedSoundFonts.append(imported)
+            try persistUserSounds()
+            userSoundError = nil
+            return imported
+        } catch {
+            userSoundError = error.localizedDescription
+            throw error
+        }
+    }
+
+    func renameImportedSoundFont(id: UUID, name: String) throws {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw UserSoundLibraryError.emptyName }
+        guard let index = importedSoundFonts.firstIndex(where: { $0.id == id }) else { return }
+        importedSoundFonts[index].name = trimmed
+        try persistUserSounds()
+        reloadSelectedUserSoundIfNeeded()
+    }
+
+    func selectImportedPreset(id: UUID, preset: SoundFontPreset) throws {
+        guard let index = importedSoundFonts.firstIndex(where: { $0.id == id }) else { return }
+        guard importedSoundFonts[index].presets.contains(preset) else { return }
+        importedSoundFonts[index].selectedPreset = preset
+        try persistUserSounds()
+        reloadSelectedUserSoundIfNeeded()
+    }
+
+    func deleteImportedSoundFont(id: UUID) {
+        guard let imported = importedSoundFonts.first(where: { $0.id == id }) else { return }
+        importedSoundFonts.removeAll { $0.id == id }
+        UserSoundLibrary.deleteImportedFile(named: imported.fileName)
+        removeUserSoundFromLiveSets(padID: imported.padID)
+        try? persistUserSounds()
+    }
+
+    private func loadUserSounds() {
+        let snapshot = UserSoundLibrary.load()
+        customLayerStacks = snapshot.stacks
+        importedSoundFonts = snapshot.imports
+        UserSoundCatalog.replace(userSoundPads)
+    }
+
+    private func persistUserSounds() throws {
+        try UserSoundLibrary.save(
+            UserSoundLibrarySnapshot(stacks: customLayerStacks, imports: importedSoundFonts)
+        )
+        objectWillChange.send()
+    }
+
+    private func reloadSelectedUserSoundIfNeeded() {
+        guard case .bundled(let selected) = instrumentRouter.selectedInstrument,
+              selected.isUserSound,
+              let pad = BundledPad.pad(withID: selected.id, proUnlocked: proExpansionUnlocked) else {
+            return
+        }
+        selectBundledPad(pad)
+    }
+
+    private func removeUserSoundFromLiveSets(padID: String) {
+        settings.favoriteBundledPadIDs.removeAll { $0 == padID }
+        settings.bundledPadVolumes[padID] = nil
+        settings.layeredPadLayerVolumes[padID] = nil
+        for index in liveSets.indices {
+            liveSets[index].favoriteBundledPadIDs.removeAll { $0 == padID }
+            liveSets[index].bundledPadVolumes[padID] = nil
+            liveSets[index].layeredPadLayerVolumes[padID] = nil
+            if liveSets[index].selectedBundledPadID == padID {
+                liveSets[index].selectedBundledPadID = liveSets[index].favoriteBundledPadIDs.first
+            }
+        }
+        persistLiveSets()
+        if case .bundled(let selected) = instrumentRouter.selectedInstrument, selected.id == padID {
+            applyActiveLiveSetSelection()
+        }
+    }
+
     // MARK: - Pro gig presets
 
     func importGigPreset(_ template: GigPresetTemplate) -> Bool {
@@ -430,6 +552,7 @@ final class AppModel: ObservableObject {
             let migrated = legacyFavoritePadIDs[id] ?? id
             let exists = BundledPad.pad(withID: migrated) != nil
                 || ProExpansionCatalog.pad(withID: migrated) != nil
+                || UserSoundCatalog.pad(withID: migrated) != nil
             guard exists, !seen.contains(migrated) else { return nil }
             seen.insert(migrated)
             return migrated

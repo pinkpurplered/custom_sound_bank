@@ -16,6 +16,28 @@ enum SoundFontFile {
         return url
     }
 
+    static func importedURL(named fileName: String) throws -> URL {
+        let url = UserSoundLibrary.importedDirectory.appendingPathComponent(fileName)
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            throw NSError(domain: "SoundFontFile", code: 3, userInfo: [
+                NSLocalizedDescriptionKey: "Missing imported sound bank \(fileName)."
+            ])
+        }
+        try validate(at: url)
+        return url
+    }
+
+    /// Maps a SoundFont bank number onto the MSB/LSB values `AVAudioUnitSampler` expects.
+    static func samplerBankBytes(for bank: UInt16) -> (msb: UInt8, lsb: UInt8) {
+        if bank == 0 {
+            return (0x79, 0x00)
+        }
+        if bank == 128 {
+            return (0x78, 0x00)
+        }
+        return (UInt8(min(bank, 127)), 0x00)
+    }
+
     /// `AVAudioUnitSampler.loadSoundBankInstrument` does not throw on a non-SF2
     /// payload — CoreAudio's DLS loader hits EXC_BREAKPOINT in `DlsCollection`.
     /// Git LFS pointers and truncated files fail here instead of taking down launch.
