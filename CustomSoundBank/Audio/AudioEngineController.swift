@@ -41,6 +41,58 @@ final class AudioEngineController: ObservableObject {
         }
     }
 
+    /// First `loadSoundBankInstrument` runs only after the sampler is attached to a
+    /// running engine, which avoids a Simulator abort in CoreAudio `DlsCollection`.
+    func loadSoundBankInstrument(
+        on sampler: AVAudioUnitSampler,
+        at bankURL: URL,
+        program: UInt8,
+        bankMSB: UInt8,
+        bankLSB: UInt8
+    ) throws {
+        if !engine.isRunning {
+            try start()
+        }
+        try sampler.loadSoundBankInstrument(
+            at: bankURL,
+            program: program,
+            bankMSB: bankMSB,
+            bankLSB: bankLSB
+        )
+    }
+
+    /// Reloads a bank while the engine is stopped and the sampler stays attached.
+    /// This is the load that actually applies the requested program.
+    func reloadSoundBankInstrument(
+        on sampler: AVAudioUnitSampler,
+        at bankURL: URL,
+        program: UInt8,
+        bankMSB: UInt8,
+        bankLSB: UInt8
+    ) throws {
+        try sampler.loadSoundBankInstrument(
+            at: bankURL,
+            program: program,
+            bankMSB: bankMSB,
+            bankLSB: bankLSB
+        )
+    }
+
+    /// A running load can leave every program sounding the same, and a later
+    /// engine stop/start restores that default. Reloading the same bank and
+    /// program after the graph is settled, while each sampler stays attached,
+    /// applies the requested program, then the engine restarts.
+    func applySoundBankInstruments(_ reload: () throws -> Void) throws {
+        engine.stop()
+        do {
+            try reload()
+        } catch {
+            try? start()
+            throw error
+        }
+        try start()
+    }
+
     func start() throws {
         try configurePerformanceSession()
 
@@ -54,11 +106,13 @@ final class AudioEngineController: ObservableObject {
     }
 
     func configurePerformanceSession() throws {
+        #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.playback, mode: .default, options: [])
         try session.setPreferredSampleRate(44_100)
         try session.setPreferredIOBufferDuration(0.0029)
         try session.setActive(true)
+        #endif
     }
 
     func stop() {
@@ -113,6 +167,7 @@ final class AudioEngineController: ObservableObject {
     }
 
     func installObservers(onInterruption: @escaping () -> Void, onRouteChange: @escaping () -> Void) {
+        #if os(iOS)
         let center = NotificationCenter.default
         interruptionObserver = center.addObserver(
             forName: AVAudioSession.interruptionNotification,
@@ -133,9 +188,11 @@ final class AudioEngineController: ObservableObject {
             object: nil,
             queue: .main
         ) { _ in onRouteChange() }
+        #endif
     }
 
     func refreshRouteSnapshot() {
+        #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         let outputs = session.currentRoute.outputs.map(\.portName).joined(separator: ", ")
         let inputs = session.currentRoute.inputs.map(\.portName).joined(separator: ", ")
@@ -148,6 +205,14 @@ final class AudioEngineController: ObservableObject {
             sampleRate: session.sampleRate,
             isExternalOutput: external
         )
+        #else
+        let snapshot = AudioRouteSnapshot(
+            outputName: "Mac",
+            inputName: "Mac",
+            sampleRate: engine.outputNode.outputFormat(forBus: 0).sampleRate,
+            isExternalOutput: false
+        )
+        #endif
         if Thread.isMainThread {
             routeSnapshot = snapshot
         } else {

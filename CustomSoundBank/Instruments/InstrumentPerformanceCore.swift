@@ -66,6 +66,7 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
             usingLayeredSampler = true
             usingSampledPlayer = false
             sampledPlayer.tearDown(from: audioEngine)
+            try layeredSampler.applyLoadedPrograms(into: audioEngine)
         } else {
             layeredSampler.tearDown(from: audioEngine)
             sampledPlayer.tearDown(from: audioEngine)
@@ -73,6 +74,7 @@ final class InstrumentPerformanceCore: @unchecked Sendable {
             try audioEngine.connectInstrument(bundledSampler.node)
             usingLayeredSampler = false
             usingSampledPlayer = false
+            try bundledSampler.applyLoadedProgram(into: audioEngine)
         }
         selectedInstrument = .bundled(pad)
         applyInstrumentVolumeLocked()

@@ -5,6 +5,10 @@ import Foundation
 final class BundledInstrumentSampler {
     private var sampler = AVAudioUnitSampler()
     private(set) var loadedPadID: String?
+    private var loadedBankURL: URL?
+    private var loadedProgram: UInt8 = 0
+    private var loadedBankMSB: UInt8 = 0
+    private var loadedBankLSB: UInt8 = 0
 
     var node: AVAudioNode { sampler }
 
@@ -34,7 +38,8 @@ final class BundledInstrumentSampler {
         // mutateGraph (engine stopped, sampler detached) traps in DlsCollection.
         try audioEngine.attachAndConnect(newSampler, to: audioEngine.mainMixer)
         do {
-            try newSampler.loadSoundBankInstrument(
+            try audioEngine.loadSoundBankInstrument(
+                on: newSampler,
                 at: bankURL,
                 program: pad.gmProgram,
                 bankMSB: bankMSB,
@@ -53,6 +58,24 @@ final class BundledInstrumentSampler {
             sampler = newSampler
         }
         loadedPadID = pad.id
+        loadedBankURL = bankURL
+        loadedProgram = pad.gmProgram
+        loadedBankMSB = bankMSB
+        loadedBankLSB = bankLSB
+    }
+
+    /// Call after the last graph stop/start so the selected program is the one that plays.
+    func applyLoadedProgram(into audioEngine: AudioEngineController) throws {
+        guard let loadedBankURL else { return }
+        try audioEngine.applySoundBankInstruments {
+            try audioEngine.reloadSoundBankInstrument(
+                on: sampler,
+                at: loadedBankURL,
+                program: loadedProgram,
+                bankMSB: loadedBankMSB,
+                bankLSB: loadedBankLSB
+            )
+        }
     }
 
     func noteOn(note: UInt8, velocity: UInt8) {

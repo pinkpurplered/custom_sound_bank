@@ -14,6 +14,8 @@ final class LayeredInstrumentSampler {
     private var toneProfiles: [LayerToneProfile] = []
     private var layerVelocityScales: [Float] = []
     private var vibratoEngines: [WoodwindVibratoEngine?] = []
+    private var layerBankURLs: [URL] = []
+    private var layerPrograms: [UInt8] = []
     private(set) var loadedPadID: String?
     private var masterVolume: Float = 1
     private var userModulation: Float = 0
@@ -68,6 +70,8 @@ final class LayeredInstrumentSampler {
         var newTone: [LayerToneProfile] = []
         var newScales: [Float] = []
         var newVibratoEngines: [WoodwindVibratoEngine?] = []
+        var newBankURLs: [URL] = []
+        var newPrograms: [UInt8] = []
         var pendingSampler: AVAudioUnitSampler?
         var pendingEQ: AVAudioUnitEQ?
 
@@ -84,7 +88,8 @@ final class LayeredInstrumentSampler {
                 } else {
                     try audioEngine.attachAndConnect(sampler, to: layerMixer)
                 }
-                try sampler.loadSoundBankInstrument(
+                try audioEngine.loadSoundBankInstrument(
+                    on: sampler,
                     at: layer.bankURL,
                     program: layer.pad.gmProgram,
                     bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
@@ -100,6 +105,8 @@ final class LayeredInstrumentSampler {
                 newVolumes.append(layer.volume)
                 newVibrato.append(layer.vibratoProfile)
                 newTone.append(layer.toneProfile)
+                newBankURLs.append(layer.bankURL)
+                newPrograms.append(layer.pad.gmProgram)
                 newScales.append(toneSettings?.velocityScale ?? 1)
                 if layer.vibratoProfile == .woodwind {
                     newVibratoEngines.append(WoodwindVibratoEngine(sampler: sampler))
@@ -128,6 +135,8 @@ final class LayeredInstrumentSampler {
         toneProfiles = newTone
         layerVelocityScales = newScales
         vibratoEngines = newVibratoEngines
+        layerBankURLs = newBankURLs
+        layerPrograms = newPrograms
         applyLayerVolumes()
         applyPerformanceControls()
         loadedPadID = padID
@@ -138,6 +147,25 @@ final class LayeredInstrumentSampler {
         for eq in previousEQs.compactMap({ $0 }) {
             audioEngine.detach(node: eq)
         }
+    }
+
+    /// Call after the last graph stop/start so each layer keeps its own program.
+    func applyLoadedPrograms(into audioEngine: AudioEngineController) throws {
+        guard !samplers.isEmpty else { return }
+        try audioEngine.applySoundBankInstruments {
+            for (index, sampler) in samplers.enumerated() {
+                try audioEngine.reloadSoundBankInstrument(
+                    on: sampler,
+                    at: layerBankURLs[index],
+                    program: layerPrograms[index],
+                    bankMSB: UInt8(kAUSampler_DefaultMelodicBankMSB),
+                    bankLSB: UInt8(kAUSampler_DefaultBankLSB)
+                )
+                applyToneSettings(Self.toneSettings(for: toneProfiles[index]), to: sampler)
+            }
+        }
+        applyLayerVolumes()
+        applyPerformanceControls()
     }
 
     func tearDown(from audioEngine: AudioEngineController) {
@@ -209,6 +237,8 @@ final class LayeredInstrumentSampler {
         toneProfiles = []
         layerVelocityScales = []
         vibratoEngines = []
+        layerBankURLs = []
+        layerPrograms = []
         if engine.attachedNodes.contains(layerMixer) {
             engine.disconnectNodeOutput(layerMixer)
             engine.detach(layerMixer)
