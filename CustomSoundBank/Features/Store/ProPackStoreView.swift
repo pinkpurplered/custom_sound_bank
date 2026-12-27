@@ -33,7 +33,7 @@ struct ProPackStoreView: View {
                 .font(.title2.weight(.bold))
                 .foregroundStyle(AppTheme.accent)
 
-            Text("Every sound, gig stack, and preset is included. The free trial lasts 3 days. After that, \(store.monthlyPriceLabel)/month keeps the full app.")
+            Text("Every built-in sound is included. The free trial lasts 3 days. After that, \(store.monthlyPriceLabel)/month keeps the full app.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
@@ -64,13 +64,8 @@ struct ProPackStoreView: View {
             )
             featureRow(
                 icon: "square.stack.3d.up.fill",
-                title: "\(BundledPad.proInstrumentCount) gig stacks",
-                detail: "Layered performance sounds tuned for live sets"
-            )
-            featureRow(
-                icon: "music.note.list",
-                title: "\(ProExpansionCatalog.gigPresets.count) gig presets",
-                detail: "Import ready-made Live sets with one tap"
+                title: "\(BundledPad.proInstrumentCount) layered sounds",
+                detail: "Extra built-in stacks and alternate banks"
             )
         }
     }

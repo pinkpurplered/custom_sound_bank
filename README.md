@@ -7,7 +7,7 @@ iPhone app for live keyboard gigs — turn a MIDI controller into a low-latency 
 ## What it does
 
 - **Live** — favorites grid, mod/pitch wheels, transpose, per-pad and per-layer volume, live set presets
-- **Samples** — browse every built-in instrument, gig stack, and preset. The free trial lasts **3 days** with the full app; then **$4.99/month** continues access ([IAP docs](docs/IAP_PRODUCTS.md))
+- **Samples** — browse all **120** built-in sounds. The free trial lasts **3 days** with the full app; then **$4.99/month** continues access ([IAP docs](docs/IAP_PRODUCTS.md))
 - **My Sounds** — create a layer stack from 2 to 4 bundled instruments, import your own `.sf2` file from Files, or record one note and pitch-shift it across the keyboard
 - Layered presets (e.g. Piano + Strings, custom gig mixes) via stacked SoundFont playback
 - Core MIDI input with sustain, modulation, pitch bend, and channel filtering

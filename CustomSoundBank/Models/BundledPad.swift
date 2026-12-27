@@ -135,7 +135,6 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         BundledPad(id: "piano_grand", displayName: "Grand Piano", category: .piano, gmProgram: 0, soundFontFileName: "YDP-GrandPiano"),
         BundledPad(id: "piano_bright", displayName: "Bright Piano", category: .piano, gmProgram: 1, soundFontFileName: nil),
         BundledPad(id: "piano_electric_grand", displayName: "Electric Grand", category: .piano, gmProgram: 2, soundFontFileName: nil),
-        BundledPad(id: "piano_honky", displayName: "Honky-tonk", category: .piano, gmProgram: 3, soundFontFileName: nil),
         BundledPad(id: "piano_epiano", displayName: "Electric Piano", category: .piano, gmProgram: 4, soundFontFileName: nil),
         BundledPad(id: "piano_epiano2", displayName: "E. Piano 2", category: .piano, gmProgram: 5, soundFontFileName: nil),
         BundledPad(id: "piano_harpsichord", displayName: "Harpsichord", category: .piano, gmProgram: 6, soundFontFileName: nil),
@@ -148,18 +147,6 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
             layers: [
                 LayerSpec(padID: "piano_grand", volume: 1.0),
                 LayerSpec(padID: "strings_ensemble", volume: 0.65),
-            ]
-        ),
-        BundledPad(
-            id: "piano_sweet_together",
-            displayName: "Piano and Bell",
-            category: .piano,
-            gmProgram: 0,
-            layers: [
-                LayerSpec(padID: "piano_epiano2", volume: 1.0),
-                LayerSpec(padID: "musicbox_vibraphone", volume: 0.55),
-                LayerSpec(padID: "musicbox_classic", volume: 0.35),
-                LayerSpec(padID: "synth_pad_newage", volume: 0.28),
             ]
         ),
         BundledPad(
@@ -178,7 +165,6 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         // Mallets & Bells (GM 8–15)
         BundledPad(id: "musicbox_celesta", displayName: "Celesta", category: .musicBox, gmProgram: 8, soundFontFileName: nil),
         BundledPad(id: "musicbox_glock", displayName: "Glockenspiel", category: .musicBox, gmProgram: 9, soundFontFileName: nil),
-        BundledPad(id: "musicbox_classic", displayName: "Music Box", category: .musicBox, gmProgram: 10, soundFontFileName: nil),
         BundledPad(id: "musicbox_vibraphone", displayName: "Vibraphone", category: .musicBox, gmProgram: 11, soundFontFileName: nil),
         BundledPad(id: "musicbox_marimba", displayName: "Marimba", category: .musicBox, gmProgram: 12, soundFontFileName: nil),
         BundledPad(id: "musicbox_xylophone", displayName: "Xylophone", category: .musicBox, gmProgram: 13, soundFontFileName: nil),
@@ -215,9 +201,6 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         BundledPad(id: "bass_pick", displayName: "Pick Bass", category: .bass, gmProgram: 34, soundFontFileName: nil),
         BundledPad(id: "bass_fretless", displayName: "Fretless Bass", category: .bass, gmProgram: 35, soundFontFileName: nil),
         BundledPad(id: "bass_slap", displayName: "Slap Bass", category: .bass, gmProgram: 36, soundFontFileName: nil),
-        BundledPad(id: "bass_slap2", displayName: "Slap Bass 2", category: .bass, gmProgram: 37, soundFontFileName: nil),
-        BundledPad(id: "bass_synth", displayName: "Synth Bass", category: .bass, gmProgram: 38, soundFontFileName: nil),
-        BundledPad(id: "bass_synth2", displayName: "Synth Bass 2", category: .bass, gmProgram: 39, soundFontFileName: nil),
 
         // Strings (GM 40–51)
         BundledPad(id: "strings_violin", displayName: "Violin", category: .strings, gmProgram: 40, soundFontFileName: nil),
@@ -229,7 +212,6 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         BundledPad(id: "strings_harp", displayName: "Harp", category: .strings, gmProgram: 46, soundFontFileName: nil),
         BundledPad(id: "strings_timpani", displayName: "Timpani", category: .strings, gmProgram: 47, soundFontFileName: nil),
         BundledPad(id: "strings_ensemble", displayName: "String Ensemble", category: .strings, gmProgram: 48, soundFontFileName: nil),
-        BundledPad(id: "strings_ensemble2", displayName: "Slow Strings", category: .strings, gmProgram: 49, soundFontFileName: nil),
         BundledPad(id: "strings_synth", displayName: "Synth Strings", category: .strings, gmProgram: 50, soundFontFileName: nil),
         BundledPad(id: "strings_synth2", displayName: "Synth Strings 2", category: .strings, gmProgram: 51, soundFontFileName: nil),
 
@@ -265,7 +247,6 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         BundledPad(id: "wood_blown_bottle", displayName: "Blown Bottle", category: .woodwind, gmProgram: 76, soundFontFileName: nil),
         BundledPad(id: "wood_shakuhachi", displayName: "Shakuhachi", category: .woodwind, gmProgram: 77, soundFontFileName: nil),
         BundledPad(id: "wood_whistle", displayName: "Whistle", category: .woodwind, gmProgram: 78, soundFontFileName: nil),
-        BundledPad(id: "wood_ocarina", displayName: "Ocarina", category: .woodwind, gmProgram: 79, soundFontFileName: nil),
 
         // Synth Lead (GM 80–87)
         BundledPad(id: "synth_lead_square", displayName: "Square Lead", category: .synthLead, gmProgram: 80, soundFontFileName: nil),
@@ -285,7 +266,6 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         BundledPad(id: "synth_pad_bowed", displayName: "Bowed Pad", category: .synthPad, gmProgram: 92, soundFontFileName: nil),
         BundledPad(id: "synth_pad_metallic", displayName: "Metallic Pad", category: .synthPad, gmProgram: 93, soundFontFileName: nil),
         BundledPad(id: "synth_pad_halo", displayName: "Halo Pad", category: .synthPad, gmProgram: 94, soundFontFileName: nil),
-        BundledPad(id: "synth_pad_sweep", displayName: "Sweep Pad", category: .synthPad, gmProgram: 95, soundFontFileName: nil),
 
         // World / Ethnic (GM 104–111)
         BundledPad(id: "ethnic_sitar", displayName: "Sitar", category: .ethnic, gmProgram: 104, soundFontFileName: nil),
@@ -293,7 +273,6 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         BundledPad(id: "ethnic_shamisen", displayName: "Shamisen", category: .ethnic, gmProgram: 106, soundFontFileName: nil),
         BundledPad(id: "ethnic_koto", displayName: "Koto", category: .ethnic, gmProgram: 107, soundFontFileName: nil),
         BundledPad(id: "ethnic_kalimba", displayName: "Kalimba", category: .ethnic, gmProgram: 108, soundFontFileName: nil),
-        BundledPad(id: "ethnic_bagpipe", displayName: "Bagpipe", category: .ethnic, gmProgram: 109, soundFontFileName: nil),
         BundledPad(id: "ethnic_fiddle", displayName: "Fiddle", category: .ethnic, gmProgram: 110, soundFontFileName: nil),
         BundledPad(id: "ethnic_shanai", displayName: "Shanai", category: .ethnic, gmProgram: 111, soundFontFileName: nil),
 
@@ -313,12 +292,30 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
     /// Default Live favorites shown on first launch.
     static let defaultFavoritePadIDs: [String] = [
         "piano_grand",
-        "piano_strings_layer",
+        "organ_rock",
         "strings_ensemble",
-        "organ_church",
-        "musicbox_classic",
-        "synth_lead_saw",
-        "synth_pad_warm",
+    ]
+
+    /// Earlier starter Live sets. Replaced with `defaultFavoritePadIDs` when a saved set still matches one of these lists.
+    static let supersededDefaultFavoritePadIDSets: [Set<String>] = [
+        [
+            "piano_grand",
+            "piano_strings_layer",
+            "strings_ensemble",
+            "organ_church",
+            "musicbox_vibraphone",
+            "synth_lead_saw",
+            "synth_pad_warm",
+        ],
+        [
+            "piano_grand",
+            "piano_strings_layer",
+            "strings_ensemble",
+            "organ_church",
+            "musicbox_classic",
+            "synth_lead_saw",
+            "synth_pad_warm",
+        ],
     ]
 
     static func pad(withID id: String) -> BundledPad? {

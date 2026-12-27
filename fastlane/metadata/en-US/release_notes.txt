@@ -1,7 +1,1 @@
-What's New in Version 1.0
-
-Initial App Store release.
-
-• 115 GM instruments with favorites and live sets
-• MIDI controller support with modulation and pitch bend
-• Low-latency audio output for live performance
+The built-in catalog is now 120 sounds. Gig presets are gone. Live pad taps select a sound without playing a preview. A new Live set starts with Grand Piano, Rock Organ, and String Ensemble.

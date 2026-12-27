@@ -3,18 +3,18 @@ import XCTest
 
 final class ProExpansionTests: XCTestCase {
     private static let expectedFreeCounts: [PadCategory: Int] = [
-        .piano: 10,
-        .woodwind: 17,
-        .musicBox: 8,
+        .piano: 8,
+        .woodwind: 16,
+        .musicBox: 7,
         .organ: 10,
         .guitar: 8,
-        .bass: 8,
-        .strings: 12,
+        .bass: 5,
+        .strings: 11,
         .choir: 4,
         .brass: 8,
         .synthLead: 8,
-        .synthPad: 8,
-        .ethnic: 8,
+        .synthPad: 7,
+        .ethnic: 7,
         .percussion: 8,
     ]
 
@@ -23,7 +23,7 @@ final class ProExpansionTests: XCTestCase {
         XCTAssertEqual(BundledPad.freeInstrumentCount, catalog.count)
         XCTAssertEqual(Set(catalog.map(\.id)).count, catalog.count, "Free catalog pad ids must be unique")
         XCTAssertTrue(catalog.allSatisfy { !$0.isProOnly })
-        XCTAssertEqual(catalog.count, 117)
+        XCTAssertEqual(catalog.count, 107)
         for category in PadCategory.allCases {
             let actual = catalog.filter { $0.category == category }.count
             XCTAssertEqual(actual, Self.expectedFreeCounts[category] ?? 0, category.rawValue)
@@ -55,21 +55,10 @@ final class ProExpansionTests: XCTestCase {
         )
     }
 
-    func testGigPresetsResolvePadsWhenProUnlocked() {
-        for preset in ProExpansionCatalog.gigPresets {
-            let resolved = preset.resolvedFavoritePads(proUnlocked: true)
-            XCTAssertEqual(resolved.map(\.id), preset.favoritePadIDs, preset.id)
-            XCTAssertTrue(resolved.allSatisfy { pad in
-                BundledPad.catalog.contains(pad) || pad.isProOnly
-            })
-        }
-    }
-
-    func testGigPresetTemplateBuildsLiveSet() {
-        let preset = ProExpansionCatalog.gigPresets[0]
-        let liveSet = preset.makeLiveSet()
-        XCTAssertEqual(liveSet.name, preset.name)
-        XCTAssertEqual(liveSet.favoriteBundledPadIDs, preset.favoritePadIDs)
+    func testBuiltInSoundCountIs120() {
+        XCTAssertEqual(BundledPad.catalog.count, 107)
+        XCTAssertEqual(ProExpansionCatalog.pads.count, 13)
+        XCTAssertEqual(BundledPad.accessibleCatalog(proUnlocked: true).count, 120)
     }
 
     func testProductIdentifier() {
@@ -79,6 +68,16 @@ final class ProExpansionTests: XCTestCase {
 
     func testTrialLastsThreeDays() {
         XCTAssertEqual(TrialAccess.trialDays, 3)
+    }
+
+    func testDefaultLiveFavoritesAreTheThreeStarterSounds() {
+        XCTAssertEqual(
+            BundledPad.defaultFavoritePadIDs,
+            ["piano_grand", "organ_rock", "strings_ensemble"]
+        )
+        XCTAssertEqual(BundledPad.pad(withID: "piano_grand")?.displayName, "Grand Piano")
+        XCTAssertEqual(BundledPad.pad(withID: "organ_rock")?.displayName, "Rock Organ")
+        XCTAssertEqual(BundledPad.pad(withID: "strings_ensemble")?.displayName, "String Ensemble")
     }
 }
 

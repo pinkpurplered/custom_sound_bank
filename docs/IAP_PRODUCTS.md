@@ -1,6 +1,6 @@
 # In-App Purchase — Full Unlock Monthly
 
-Custom Sound Bank (`com.pinkpurplered.CustomSoundBank`) includes every built-in instrument, gig stack, and preset during the free trial and while subscribed. Payment buys more time, not extra sounds.
+Custom Sound Bank (`com.pinkpurplered.CustomSoundBank`) includes all **120** built-in sounds during the free trial and while subscribed. Payment buys more time, not extra sounds.
 
 ## Product IDs
 
@@ -15,9 +15,7 @@ The free trial is **3 days** and includes the full app. After that, the monthly 
 
 ## What is included
 
-- **117** General MIDI / bundled instruments
-- **16** gig stacks
-- **6** importable gig live-set presets
+- **120** built-in sounds: 107 catalog instruments plus 13 layered stacks and alternate banks
 - User sounds: layer stacks, imported SoundFonts, and recorded samples
 
 ## StoreKit 2 implementation

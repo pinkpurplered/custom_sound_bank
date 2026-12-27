@@ -111,9 +111,9 @@ final class CustomSoundFunctionTests: XCTestCase {
         XCTAssertFalse(pad.isProOnly)
     }
 
-    func testFreeCatalogCountStill117() {
-        XCTAssertEqual(BundledPad.catalog.count, 117)
-        XCTAssertEqual(BundledPad.freeInstrumentCount, 117)
+    func testFreeCatalogCountStill107() {
+        XCTAssertEqual(BundledPad.catalog.count, 107)
+        XCTAssertEqual(BundledPad.freeInstrumentCount, 107)
     }
 
     func testDefaultRecordedRootIsMiddleC() {

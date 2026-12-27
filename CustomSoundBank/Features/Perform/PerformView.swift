@@ -133,7 +133,7 @@ struct PerformView: View {
                 Button {
                     showSettings = true
                 } label: {
-                    Label("Tap pads to preview • Open keyboard in Settings", systemImage: "pianokeys")
+                    Label("Tap pads to select • Open keyboard in Settings", systemImage: "pianokeys")
                         .font(.caption2)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -167,11 +167,7 @@ struct PerformView: View {
                 volume: appModel.padVolume(for: pad),
                 layeredPad: pad.isLayered ? pad : nil,
                 onSelect: {
-                    if midiConnected {
-                        appModel.selectBundledPad(pad)
-                    } else {
-                        appModel.previewBundledPad(pad)
-                    }
+                    appModel.selectBundledPad(pad)
                 },
                 onVolumeChange: { appModel.setPadVolume($0, for: pad) }
             )
@@ -268,7 +264,7 @@ private struct SettingsSheet: View {
                 } header: {
                     Text("Play Without MIDI")
                 } footer: {
-                    Text("Use this on-screen keyboard when no MIDI controller is connected. You can also tap sound pads on Live or Samples to preview instruments.")
+                    Text("Use this on-screen keyboard when no MIDI controller is connected. On Live, tap a pad to select it without playing a preview.")
                 }
 
                 Section("Access") {

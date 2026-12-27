@@ -36,7 +36,7 @@ final class AppModel: ObservableObject {
         "piano": "piano_grand",
         "strings": "strings_ensemble",
         "organ": "organ_church",
-        "musicBox": "musicbox_classic",
+        "musicBox": "musicbox_vibraphone",
         "synthLead": "synth_lead_saw",
         "synthPad": "synth_pad_warm",
     ]
@@ -280,8 +280,8 @@ final class AppModel: ObservableObject {
         guard canUsePad(pad) else { return }
         if !settings.favoriteBundledPadIDs.contains(pad.id) {
             settings.favoriteBundledPadIDs.append(pad.id)
+            markLiveSetDirty()
         }
-        selectBundledPad(pad)
     }
 
     private func applyLiveSet(_ set: LiveSet) {
@@ -502,28 +502,16 @@ final class AppModel: ObservableObject {
         }
     }
 
-    // MARK: - Pro gig presets
-
-    func importGigPreset(_ template: GigPresetTemplate) -> Bool {
-        let resolved = template.resolvedFavoritePads(proUnlocked: true)
-        guard !resolved.isEmpty else { return false }
-        settings.favoriteBundledPadIDs = resolved.map(\.id)
-        if let selected = BundledPad.pad(withID: template.selectedPadID, proUnlocked: true) {
-            selectBundledPad(selected)
-        } else if let first = resolved.first {
-            selectBundledPad(first)
-        }
-        saveActiveLiveSet()
-        return true
-    }
-
     private func loadLiveSets() {
         let defaults = UserDefaults.standard
 
         if let data = defaults.data(forKey: Self.liveSetsKey),
            let decoded = try? JSONDecoder().decode([LiveSet].self, from: data),
            !decoded.isEmpty {
-            liveSets = decoded
+            liveSets = decoded.map(Self.replacingSupersededDefaultFavorites)
+            if liveSets != decoded {
+                persistLiveSets()
+            }
         } else {
             loadLegacyPerformanceSettings()
             let migrated = LiveSet.from(
@@ -557,7 +545,8 @@ final class AppModel: ObservableObject {
         if let bundledIDs = defaults.stringArray(forKey: Self.favoritesKey) {
             settings.favoriteBundledPadIDs = Self.normalizeFavoritePadIDs(bundledIDs)
         }
-        if settings.favoriteBundledPadIDs.isEmpty {
+        if settings.favoriteBundledPadIDs.isEmpty
+            || Self.isSupersededDefaultFavoriteList(settings.favoriteBundledPadIDs) {
             settings.favoriteBundledPadIDs = BundledPad.defaultFavoritePadIDs
         }
         if let volumes = defaults.dictionary(forKey: Self.bundledVolumesKey) as? [String: Float] {
@@ -580,6 +569,33 @@ final class AppModel: ObservableObject {
 
     private func persistTranspose() {
         UserDefaults.standard.set(settings.transposeSemitones, forKey: Self.transposeKey)
+    }
+
+    private static func replacingSupersededDefaultFavorites(_ set: LiveSet) -> LiveSet {
+        var updated = set
+        let mappedIDs = set.favoriteBundledPadIDs.map { legacyFavoritePadIDs[$0] ?? $0 }
+        updated.favoriteBundledPadIDs = normalizeFavoritePadIDs(set.favoriteBundledPadIDs)
+        guard isSupersededDefaultFavoriteList(mappedIDs) else {
+            return updated
+        }
+        updated.favoriteBundledPadIDs = BundledPad.defaultFavoritePadIDs
+        if let selected = updated.selectedBundledPadID,
+           !BundledPad.defaultFavoritePadIDs.contains(selected) {
+            updated.selectedBundledPadID = BundledPad.defaultPad.id
+        }
+        return updated
+    }
+
+    private static func isSupersededDefaultFavoriteList(_ ids: [String]) -> Bool {
+        let mappedSet = Set(ids)
+        if BundledPad.supersededDefaultFavoritePadIDSets.contains(mappedSet) {
+            return true
+        }
+        let existingSet = Set(normalizeFavoritePadIDs(ids))
+        return BundledPad.supersededDefaultFavoritePadIDSets.contains { superseded in
+            let remaining = Set(superseded.filter { BundledPad.pad(withID: $0) != nil || ProExpansionCatalog.pad(withID: $0) != nil })
+            return remaining.count >= 5 && existingSet == remaining
+        }
     }
 
     private static func normalizeFavoritePadIDs(_ ids: [String]) -> [String] {

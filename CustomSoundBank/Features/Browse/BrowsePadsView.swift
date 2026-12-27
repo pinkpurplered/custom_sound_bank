@@ -70,7 +70,6 @@ struct BrowsePadsView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     headerBanner
                     ProExpansionBanner { showProStore = true }
-                    gigPresetsSection
                     categoryFilterBar
 
                     UserSoundsSection(previewingID: $previewingID, searchText: searchText)
@@ -191,40 +190,6 @@ struct BrowsePadsView: View {
                 ForEach(filteredBundledPads) { pad in
                     bundledCard(pad)
                 }
-            }
-        }
-    }
-
-    private var gigPresetsSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "music.note.list")
-                    .foregroundStyle(AppTheme.accent)
-                Text("Gig Presets")
-                    .font(.headline)
-            }
-            ForEach(ProExpansionCatalog.gigPresets) { preset in
-                Button {
-                    _ = appModel.importGigPreset(preset)
-                } label: {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(preset.name)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.primary)
-                            Text(preset.subtitle)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text("Import")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(AppTheme.accent)
-                    }
-                    .padding(12)
-                    .background(AppTheme.cardBackground, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                .buttonStyle(.plain)
             }
         }
     }

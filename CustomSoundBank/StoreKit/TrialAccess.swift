@@ -1,7 +1,7 @@
 import Foundation
 
 /// App-managed 3-day trial of the full Custom Sound Bank.
-/// Every instrument, gig stack, and preset is included. After the trial,
+/// Every built-in sound is included. After the trial,
 /// a monthly subscription continues access. Payment buys more time, not extra sounds.
 enum TrialAccess {
     static let trialDays = 3
