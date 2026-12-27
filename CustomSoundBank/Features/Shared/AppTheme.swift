@@ -258,10 +258,11 @@ struct LevelMeter: View {
 struct OnScreenKeyboard: View {
     let onNote: (UInt8, UInt8, Bool) -> Void
 
-    private let whiteNotes: [UInt8] = [60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79]
-    private let blackNotes: [UInt8] = [61, 63, 66, 68, 70, 73, 75, 78]
+    /// Thirteen white keys so middle C (C4) sits in the center of the preview keyboard.
+    private let whiteNotes: [UInt8] = [50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71]
+    private let blackNotes: [UInt8] = [51, 54, 56, 58, 61, 63, 66, 68, 70]
     private let blackOffsets: [UInt8: Int] = [
-        61: 1, 63: 2, 66: 4, 68: 5, 70: 6, 73: 8, 75: 9, 78: 11
+        51: 1, 54: 3, 56: 4, 58: 5, 61: 7, 63: 8, 66: 10, 68: 11, 70: 12
     ]
 
     var body: some View {
