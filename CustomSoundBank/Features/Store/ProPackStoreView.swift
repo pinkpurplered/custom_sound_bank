@@ -11,14 +11,13 @@ struct ProPackStoreView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     header
                     featureList
-                    gigPresetList
                     purchaseSection
                     legalFooter
                 }
                 .padding(20)
             }
             .background(AppTheme.screenBackground)
-            .navigationTitle("Pro Expansion")
+            .navigationTitle("Full Access")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -30,18 +29,22 @@ struct ProPackStoreView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("Pro Gig Pack", systemImage: "star.circle.fill")
+            Label("Custom Sound Bank", systemImage: "star.circle.fill")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(AppTheme.accent)
 
-            Text("One-time unlock. All \(BundledPad.freeInstrumentCount) built-in sounds stay free forever.")
+            Text("Every sound, gig stack, and preset is included. The free trial lasts 3 days. After that, \(store.monthlyPriceLabel)/month keeps the full app.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            if store.proExpansionUnlocked {
-                Label("Unlocked on this device", systemImage: "checkmark.seal.fill")
+            if store.isSubscribed || store.hasLegacyUnlock {
+                Label("Monthly access is active", systemImage: "checkmark.seal.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.green)
+            } else if store.isInTrial, let remaining = TrialAccess.remainingTrialDescription {
+                Label("Free trial · full app · ends \(remaining)", systemImage: "clock")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(AppTheme.accent)
             }
         }
         .padding(16)
@@ -51,9 +54,14 @@ struct ProPackStoreView: View {
 
     private var featureList: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("What you get")
+            Text("Included for everyone")
                 .font(.headline)
 
+            featureRow(
+                icon: "pianokeys",
+                title: "\(BundledPad.freeInstrumentCount) built-in instruments",
+                detail: "The full General MIDI catalog, with no locked sounds"
+            )
             featureRow(
                 icon: "square.stack.3d.up.fill",
                 title: "\(BundledPad.proInstrumentCount) gig stacks",
@@ -63,11 +71,6 @@ struct ProPackStoreView: View {
                 icon: "music.note.list",
                 title: "\(ProExpansionCatalog.gigPresets.count) gig presets",
                 detail: "Import ready-made Live sets with one tap"
-            )
-            featureRow(
-                icon: "crown.fill",
-                title: "Alternate premium banks",
-                detail: "Extra grand piano and pipe organ voices"
             )
         }
     }
@@ -85,25 +88,6 @@ struct ProPackStoreView: View {
         }
     }
 
-    private var gigPresetList: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Gig presets included")
-                .font(.headline)
-            ForEach(ProExpansionCatalog.gigPresets) { preset in
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(preset.name).font(.subheadline.weight(.medium))
-                        Text(preset.subtitle).font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Image(systemName: store.proExpansionUnlocked ? "checkmark.circle" : "lock.fill")
-                        .foregroundStyle(store.proExpansionUnlocked ? .green : .secondary)
-                }
-                .padding(.vertical, 4)
-            }
-        }
-    }
-
     @ViewBuilder
     private var purchaseSection: some View {
         if let error = store.lastErrorMessage {
@@ -113,7 +97,7 @@ struct ProPackStoreView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
 
-        if store.proExpansionUnlocked {
+        if store.isSubscribed || store.hasLegacyUnlock {
             Button {
                 Task { await store.restorePurchases() }
             } label: {
@@ -124,17 +108,14 @@ struct ProPackStoreView: View {
             .disabled(store.isRestoring)
         } else {
             Button {
-                Task { await store.purchaseProExpansion() }
+                Task { await store.purchaseMonthly() }
             } label: {
                 Group {
                     if store.isPurchasing {
                         ProgressView()
                             .frame(maxWidth: .infinity)
-                    } else if let product = store.proExpansionProduct {
-                        Text("Unlock Pro — \(product.displayPrice)")
-                            .frame(maxWidth: .infinity)
                     } else {
-                        Text("Unlock Pro — $4.99")
+                        Text("Subscribe — \(store.monthlyPriceLabel)/month")
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -155,28 +136,30 @@ struct ProPackStoreView: View {
     }
 
     private var legalFooter: some View {
-        Text("Payment is charged to your Apple ID. Manage purchases in Settings → Apple ID → Media & Purchases.")
+        Text("Payment is charged to your Apple ID at confirmation. The subscription renews each month unless you cancel at least 24 hours before the period ends. Manage or cancel in Settings → Apple ID → Subscriptions.")
             .font(.caption2)
             .foregroundStyle(.tertiary)
     }
 }
 
-/// Compact upsell banner used in Samples when Pro is not unlocked.
+/// Compact access banner used in Samples during the trial or after it ends.
 struct ProExpansionBanner: View {
     @EnvironmentObject private var store: StoreKitManager
     let onTap: () -> Void
 
     var body: some View {
-        if !store.proExpansionUnlocked {
+        if store.isSubscribed || store.hasLegacyUnlock {
+            EmptyView()
+        } else {
             Button(action: onTap) {
                 HStack(spacing: 12) {
-                    Image(systemName: "star.fill")
+                    Image(systemName: store.isInTrial ? "clock.fill" : "star.fill")
                         .font(.title2)
                         .foregroundStyle(.yellow)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Pro Gig Pack")
+                        Text(store.isInTrial ? "Free trial · full app" : "Trial ended")
                             .font(.subheadline.weight(.bold))
-                        Text("+\(BundledPad.proInstrumentCount) stacks & \(ProExpansionCatalog.gigPresets.count) gig presets — one-time purchase")
+                        Text(bannerDetail)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
@@ -198,5 +181,50 @@ struct ProExpansionBanner: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    private var bannerDetail: String {
+        if store.isInTrial, let remaining = TrialAccess.remainingTrialDescription {
+            return "Every sound is included. Trial ends \(remaining). Then \(store.monthlyPriceLabel)/month."
+        }
+        return "Subscribe for \(store.monthlyPriceLabel)/month to keep using every sound."
+    }
+}
+
+struct AccessPaywallView: View {
+    @EnvironmentObject private var store: StoreKitManager
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("Free trial ended")
+                .font(.title2.weight(.bold))
+            Text("The 3-day trial includes every sound. Subscribe for \(store.monthlyPriceLabel)/month to keep using the full app.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            if let error = store.lastErrorMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
+            }
+            Button {
+                Task { await store.purchaseMonthly() }
+            } label: {
+                Text("Subscribe for \(store.monthlyPriceLabel)/month")
+                    .fontWeight(.semibold)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(AppTheme.accent)
+            .disabled(store.isPurchasing || store.isLoadingProducts)
+            Button("Restore purchases") {
+                Task { await store.restorePurchases() }
+            }
+            .disabled(store.isRestoring)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppTheme.screenBackground)
     }
 }

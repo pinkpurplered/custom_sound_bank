@@ -1,70 +1,41 @@
-# In-App Purchase — Pro Gig Pack
+# In-App Purchase — Full Unlock Monthly
 
-Custom Sound Bank (`com.pinkpurplered.CustomSoundBank`) keeps all **117** General MIDI / bundled instruments **free**. The paid add-on is new content only.
+Custom Sound Bank (`com.pinkpurplered.CustomSoundBank`) includes every built-in instrument, gig stack, and preset during the free trial and while subscribed. Payment buys more time, not extra sounds.
 
 ## Product IDs
 
 | Product ID | Type | Price (USD) | Reference name |
 |------------|------|-------------|----------------|
-| `com.pinkpurplered.CustomSoundBank.unlock` | Non-Consumable (purchase type unchanged: the product ID does not state a billing period) | $4.99 | Pro Gig Pack |
+| `com.pinkpurplered.CustomSoundBank.unlock` | Auto-renewable (1 month) | $4.99/month | Full Unlock Monthly |
+| `com.pinkpurplered.CustomSoundBank.pro.expansion` | Non-consumable (legacy) | — | Pro Expansion |
 
 Use exactly these strings in App Store Connect and in code (`IAPProductIDs.swift`).
 
-StoreKit display description: “One-time unlock. Built-in sounds stay free.”
+The free trial is **3 days** and includes the full app. After that, the monthly subscription continues access. The trial clock is in-app.
 
-A 1-day trial cannot be attached to this product. StoreKit introductory offers, promotional offers, and offer codes apply to auto-renewable subscriptions and require a billing period. `com.pinkpurplered.CustomSoundBank.unlock` does not state one, and this product stays a non-consumable. The app does not grant a local trial either.
+## What is included
 
-The in-app store already says “One-time unlock. All 117 built-in sounds stay free forever.” That sentence was left as-is. The 117 built-in instruments stay free. This purchase still unlocks only the Pro gig expansion.
-
-## What Pro unlocks
-
-- **16** Pro-only gig stacks (layered performance sounds in `ProExpansionCatalog.swift`)
-- **6** importable gig live-set presets (worship, jazz, synthwave, acoustic, cinematic, rock)
-- **2** alternate bank voices (Ballad Grand, Cathedral Pipe)
-
-Free users can browse Pro stacks with a lock icon; purchase unlocks playback, favorites, and preset import.
+- **117** General MIDI / bundled instruments
+- **16** gig stacks
+- **6** importable gig live-set presets
+- User sounds: layer stacks, imported SoundFonts, and recorded samples
 
 ## StoreKit 2 implementation
 
 | Component | Path |
 |-----------|------|
 | Product IDs | `CustomSoundBank/StoreKit/IAPProductIDs.swift` |
+| Trial clock | `CustomSoundBank/StoreKit/TrialAccess.swift` |
 | Purchases / restore / entitlements | `CustomSoundBank/StoreKit/StoreKitManager.swift` |
-| Pro content catalog | `CustomSoundBank/Models/ProExpansionCatalog.swift` |
 | Store UI | `CustomSoundBank/Features/Store/ProPackStoreView.swift` |
 | Local StoreKit testing config | `CustomSoundBank.storekit` (repo root) |
 
-Entitlement is cached in `UserDefaults` (`proExpansionUnlocked`) and refreshed from `Transaction.currentEntitlements` on launch and when the app becomes active.
+Access is refreshed from `Transaction.currentEntitlements` on launch and when the app becomes active. A legacy one-time Pro Expansion purchase still grants continued access.
 
-## Simulator audio
-
-Launch loads the default instrument from `YDP-GrandPiano.sf2` via `AVAudioUnitSampler.loadSoundBankInstrument`. Two different failures showed up as the same Simulator crash (`EXC_BREAKPOINT` in CoreAudio `DlsCollection`):
-
-1. **Not a SoundFont** (missing file, or a Git LFS pointer checked out instead of the binary). The app now checks the RIFF/`sfbk` header and throws, so bootstrap stays up and Settings shows the error.
-2. **Sampler loaded while detached / engine stopped.** `loadSoundBankInstrument` ran inside `mutateGraph`, which stops the engine before the unit is attached. That path is what the Simulator asserts on. Loads now attach the sampler to a running engine first. The bank, program, and MSB/LSB are unchanged.
-
-A **valid** `.sf2` can still trap inside the Simulator's DLS loader after that. That abort is not an `NSError` and cannot be caught. It does not change device playback. Verify sound on a physical iPhone; do not treat a Simulator `DlsCollection` abort on a real bank as an App Store blocker by itself.
-
-## Sandbox testing (requires Mac + Xcode)
+## Sandbox testing
 
 1. Open `CustomSoundBank.xcodeproj` in Xcode.
-2. The shared scheme references `../../CustomSoundBank.storekit` (relative to `xcshareddata`, not a UUID). **Product → Scheme → Edit Scheme → Run → Options → StoreKit Configuration** should already show that file. The non-consumable is in the configuration’s `products` array (Xcode 27.2 does not load products that exist only under `inAppPurchases`).
-3. Run on Simulator or device; use **Settings → Pro Expansion** or the Samples tab banner to purchase (no real charge in local StoreKit testing).
-4. For App Store sandbox, create the non-consumable in App Store Connect with the product ID above, add a Sandbox tester, and test restore.
+2. The shared scheme uses `CustomSoundBank.storekit`.
+3. Confirm the 3-day trial includes every sound, then subscribe, restore, and confirm the catalog stays fully available.
 
-### UI tests
-
-Set environment variable `UITEST_PRO_UNLOCKED=1` to bypass StoreKit and treat Pro as unlocked (used for screenshots / automation).
-
-## App Store Connect checklist (not done in this PR)
-
-- [ ] Create non-consumable IAP `com.pinkpurplered.CustomSoundBank.unlock` at $4.99 (billing period was not specified, so this stays a non-consumable)
-- [ ] Localized display name **Pro Gig Pack** and description (see `.storekit` localization)
-- [ ] Upload a new binary (version > 1.1) with this code
-- [ ] App Review notes: explain one-time unlock, restore path, and that free content is unchanged
-- [ ] Paid Apps Agreement / banking / tax if not already active
-- [ ] Update App Review metadata (currently states no IAP) before submit
-
-## Legal / privacy
-
-This PR does **not** change public privacy HTML/gists. Purchases are processed by Apple; the app does not receive payment card data.
+Set environment variable `UITEST_PRO_UNLOCKED=1` to bypass StoreKit and treat access as active (used for screenshots / automation).

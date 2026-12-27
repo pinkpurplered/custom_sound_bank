@@ -31,7 +31,7 @@ The recording demonstrates: launch → Live pad preview → on-screen keyboard �
 4. **Samples** — switch to Samples tab → pick a category → tap an instrument → hear preview.
 5. **Optional** — if you have a USB MIDI controller, show a note playing from the controller (skip if unavailable).
 
-No login, purchases, permission prompts, or account flows to demonstrate.
+No login. The 3-day trial includes every sound. After the trial, subscribe monthly to keep using the full app. Restore Purchases is in Settings.
 
 ## Resolution Center reply template
 
@@ -62,7 +62,7 @@ Full notes are also in App Review Information → Notes.
 | Apple asked about | This app |
 | --- | --- |
 | Account registration / login / deletion | No accounts |
-| Paid content / subscriptions | No IAP or subscriptions |
+| Paid content / subscriptions | 3-day full-feature trial, then monthly subscription. Every sound is included. |
 | User-generated content / reporting | No UGC |
 | Sensitive permission prompts | No mic, camera, location, contacts, or ATT |
 | Demo credentials | Not needed — state "N/A" if prompted |

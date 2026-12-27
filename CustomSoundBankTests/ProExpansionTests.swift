@@ -36,16 +36,19 @@ final class ProExpansionTests: XCTestCase {
         XCTAssertTrue(ProExpansionCatalog.pads.allSatisfy { BundledPad.catalog.contains($0) == false })
     }
 
-    func testPadLookupRespectsEntitlement() {
+    func testPadLookupIncludesGigStacksWithoutPurchase() {
         let proID = ProExpansionCatalog.pads[0].id
-        XCTAssertNil(BundledPad.pad(withID: proID, proUnlocked: false))
+        XCTAssertNotNil(BundledPad.pad(withID: proID, proUnlocked: false))
         XCTAssertNotNil(BundledPad.pad(withID: proID, proUnlocked: true))
         XCTAssertNotNil(BundledPad.pad(withID: "piano_grand", proUnlocked: false))
     }
 
-    func testAccessibleCatalogSize() {
+    func testAccessibleCatalogIncludesEveryBuiltInSound() {
         let freeCount = BundledPad.catalog.count
-        XCTAssertEqual(BundledPad.accessibleCatalog(proUnlocked: false).count, freeCount)
+        XCTAssertEqual(
+            BundledPad.accessibleCatalog(proUnlocked: false).count,
+            freeCount + ProExpansionCatalog.pads.count
+        )
         XCTAssertEqual(
             BundledPad.accessibleCatalog(proUnlocked: true).count,
             freeCount + ProExpansionCatalog.pads.count
@@ -70,7 +73,12 @@ final class ProExpansionTests: XCTestCase {
     }
 
     func testProductIdentifier() {
-        XCTAssertEqual(IAPProductIDs.proExpansion, "com.pinkpurplered.CustomSoundBank.unlock")
+        XCTAssertEqual(IAPProductIDs.monthly, "com.pinkpurplered.CustomSoundBank.unlock")
+        XCTAssertEqual(IAPProductIDs.legacyProExpansion, "com.pinkpurplered.CustomSoundBank.pro.expansion")
+    }
+
+    func testTrialLastsThreeDays() {
+        XCTAssertEqual(TrialAccess.trialDays, 3)
     }
 }
 

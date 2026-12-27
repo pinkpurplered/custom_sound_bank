@@ -152,7 +152,7 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         ),
         BundledPad(
             id: "piano_sweet_together",
-            displayName: "我想和你一起",
+            displayName: "Piano and Bell",
             category: .piano,
             gmProgram: 0,
             layers: [
@@ -164,7 +164,7 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         ),
         BundledPad(
             id: "wood_sweet_together_sax",
-            displayName: "SAXOPHONE",
+            displayName: "Saxophone and Bell",
             category: .woodwind,
             gmProgram: 0,
             layers: [
@@ -325,7 +325,7 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         catalog.first { $0.id == id } ?? UserSoundCatalog.pad(withID: id)
     }
 
-    /// Looks up a pad in the free or Pro catalog depending on entitlement.
+    /// Looks up a pad in the full catalog. Every built-in sound is available during the trial and while subscribed.
     static func pad(withID id: String, proUnlocked: Bool) -> BundledPad? {
         if let free = catalog.first(where: { $0.id == id }) {
             return free
@@ -333,13 +333,11 @@ struct BundledPad: Identifiable, Equatable, Sendable, Hashable {
         if let user = UserSoundCatalog.pad(withID: id) {
             return user
         }
-        guard proUnlocked else { return nil }
         return ProExpansionCatalog.pad(withID: id)
     }
 
     static func accessibleCatalog(proUnlocked: Bool) -> [BundledPad] {
-        guard proUnlocked else { return catalog }
-        return catalog + ProExpansionCatalog.pads
+        catalog + ProExpansionCatalog.pads
     }
 
     static func pads(for category: PadCategory, proUnlocked: Bool = true) -> [BundledPad] {

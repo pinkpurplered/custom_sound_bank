@@ -11,7 +11,7 @@ enum StoreKitPurchaseError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .productUnavailable:
-            return "The Pro expansion is not available from the App Store right now."
+            return "The monthly subscription is not available from the App Store right now."
         case .purchasePending:
             return "Your purchase is pending approval."
         case .userCancelled:
@@ -26,8 +26,11 @@ enum StoreKitPurchaseError: LocalizedError, Equatable {
 
 @MainActor
 final class StoreKitManager: ObservableObject {
-    @Published private(set) var proExpansionUnlocked: Bool
-    @Published private(set) var proExpansionProduct: Product?
+    /// Catalog access is never sold separately. Kept for older call sites.
+    @Published private(set) var proExpansionUnlocked = true
+    @Published private(set) var isSubscribed = false
+    @Published private(set) var hasLegacyUnlock = false
+    @Published private(set) var monthlyProduct: Product?
     @Published private(set) var isLoadingProducts = false
     @Published private(set) var isPurchasing = false
     @Published private(set) var isRestoring = false
@@ -35,11 +38,27 @@ final class StoreKitManager: ObservableObject {
 
     private var transactionListener: Task<Void, Never>?
 
+    /// Full app: 3-day trial, active monthly subscription, or a legacy one-time unlock.
+    var hasFullAccess: Bool {
+        if Self.uiTestUnlocked { return true }
+        return isSubscribed || hasLegacyUnlock || TrialAccess.isInTrial
+    }
+
+    var isInTrial: Bool {
+        !isSubscribed && !hasLegacyUnlock && TrialAccess.isInTrial
+    }
+
+    var monthlyPriceLabel: String {
+        monthlyProduct?.displayPrice ?? "$4.99"
+    }
+
+    /// Compatibility alias used by older store UI.
+    var proExpansionProduct: Product? { monthlyProduct }
+
     init() {
-        if ProcessInfo.processInfo.environment["UITEST_PRO_UNLOCKED"] == "1" {
-            proExpansionUnlocked = true
-        } else {
-            proExpansionUnlocked = UserDefaults.standard.bool(forKey: Self.entitlementDefaultsKey)
+        TrialAccess.recordTrialStartIfNeeded()
+        if Self.uiTestUnlocked {
+            isSubscribed = true
         }
         transactionListener = listenForTransactions()
         Task { await refreshEntitlements() }
@@ -55,14 +74,15 @@ final class StoreKitManager: ObservableObject {
         defer { isLoadingProducts = false }
         do {
             let products = try await Product.products(for: IAPProductIDs.all)
-            proExpansionProduct = products.first { $0.id == IAPProductIDs.proExpansion }
+            monthlyProduct = products.first { $0.id == IAPProductIDs.monthly && $0.type == .autoRenewable }
+                ?? products.first { $0.id == IAPProductIDs.monthly }
         } catch {
             lastErrorMessage = error.localizedDescription
         }
     }
 
-    func purchaseProExpansion() async {
-        guard let product = proExpansionProduct else {
+    func purchaseMonthly() async {
+        guard let product = monthlyProduct else {
             lastErrorMessage = StoreKitPurchaseError.productUnavailable.errorDescription
             await loadProducts()
             return
@@ -77,8 +97,8 @@ final class StoreKitManager: ObservableObject {
             switch result {
             case .success(let verification):
                 let transaction = try checkVerified(verification)
-                await applyEntitlement(from: transaction)
                 await transaction.finish()
+                await refreshEntitlements()
             case .userCancelled:
                 break
             case .pending:
@@ -91,6 +111,10 @@ final class StoreKitManager: ObservableObject {
         }
     }
 
+    func purchaseProExpansion() async {
+        await purchaseMonthly()
+    }
+
     func restorePurchases() async {
         isRestoring = true
         lastErrorMessage = nil
@@ -98,30 +122,39 @@ final class StoreKitManager: ObservableObject {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
+            if !isSubscribed && !hasLegacyUnlock {
+                lastErrorMessage = "No active monthly subscription found for this Apple ID."
+            }
         } catch {
             lastErrorMessage = error.localizedDescription
         }
     }
 
     func refreshEntitlements() async {
-        if ProcessInfo.processInfo.environment["UITEST_PRO_UNLOCKED"] == "1" {
-            setProUnlocked(true)
+        if Self.uiTestUnlocked {
+            isSubscribed = true
             return
         }
 
-        var hasPro = false
+        var subscribed = false
+        var legacy = false
         for await result in Transaction.currentEntitlements {
             guard let transaction = try? checkVerified(result) else { continue }
-            if transaction.productID == IAPProductIDs.proExpansion,
+            if ActiveSubscription.contains(transaction, productID: IAPProductIDs.monthly) {
+                subscribed = true
+            }
+            if transaction.productID == IAPProductIDs.legacyProExpansion,
                transaction.revocationDate == nil {
-                hasPro = true
+                legacy = true
             }
         }
-        setProUnlocked(hasPro)
+        isSubscribed = subscribed
+        hasLegacyUnlock = legacy
+        proExpansionUnlocked = true
     }
 
     func canUse(pad: BundledPad) -> Bool {
-        !pad.isProOnly || proExpansionUnlocked
+        true
     }
 
     private func listenForTransactions() -> Task<Void, Never> {
@@ -130,8 +163,8 @@ final class StoreKitManager: ObservableObject {
                 guard let self else { continue }
                 do {
                     let transaction = try self.checkVerified(result)
-                    await self.applyEntitlement(from: transaction)
                     await transaction.finish()
+                    await self.refreshEntitlements()
                 } catch {
                     await MainActor.run {
                         self.lastErrorMessage = StoreKitPurchaseError.failedVerification.errorDescription
@@ -139,20 +172,6 @@ final class StoreKitManager: ObservableObject {
                 }
             }
         }
-    }
-
-    private func applyEntitlement(from transaction: Transaction) async {
-        guard transaction.productID == IAPProductIDs.proExpansion else { return }
-        if transaction.revocationDate != nil {
-            setProUnlocked(false)
-        } else {
-            setProUnlocked(true)
-        }
-    }
-
-    private func setProUnlocked(_ unlocked: Bool) {
-        proExpansionUnlocked = unlocked
-        UserDefaults.standard.set(unlocked, forKey: Self.entitlementDefaultsKey)
     }
 
     private func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
@@ -164,5 +183,18 @@ final class StoreKitManager: ObservableObject {
         }
     }
 
-    private static let entitlementDefaultsKey = "proExpansionUnlocked"
+    private static var uiTestUnlocked: Bool {
+        ProcessInfo.processInfo.environment["UITEST_PRO_UNLOCKED"] == "1"
+    }
+}
+
+enum ActiveSubscription {
+    static func contains(_ transaction: Transaction, productID: String, now: Date = Date()) -> Bool {
+        guard transaction.productID == productID, transaction.revocationDate == nil else { return false }
+        if let expiration = transaction.expirationDate {
+            return expiration > now
+        }
+        // Non-consumable fallback if StoreKit still reports the old product type.
+        return transaction.productType == .nonConsumable
+    }
 }

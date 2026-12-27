@@ -47,7 +47,7 @@ final class AppModel: ObservableObject {
     private weak var storeKit: StoreKitManager?
 
     var proExpansionUnlocked: Bool {
-        storeKit?.proExpansionUnlocked ?? false
+        true
     }
 
     func bindStoreKit(_ manager: StoreKitManager) {
@@ -203,8 +203,7 @@ final class AppModel: ObservableObject {
     }
 
     func canUsePad(_ pad: BundledPad) -> Bool {
-        if !pad.isProOnly { return true }
-        return proExpansionUnlocked
+        true
     }
 
     func selectBundledPad(_ pad: BundledPad) {
@@ -335,9 +334,6 @@ final class AppModel: ObservableObject {
     }
 
     func toggleFavorite(pad: BundledPad) {
-        if pad.isProOnly, !proExpansionUnlocked, !settings.favoriteBundledPadIDs.contains(pad.id) {
-            return
-        }
         if let index = settings.favoriteBundledPadIDs.firstIndex(of: pad.id) {
             settings.favoriteBundledPadIDs.remove(at: index)
         } else {
@@ -509,7 +505,6 @@ final class AppModel: ObservableObject {
     // MARK: - Pro gig presets
 
     func importGigPreset(_ template: GigPresetTemplate) -> Bool {
-        guard proExpansionUnlocked else { return false }
         let resolved = template.resolvedFavoritePads(proUnlocked: true)
         guard !resolved.isEmpty else { return false }
         settings.favoriteBundledPadIDs = resolved.map(\.id)

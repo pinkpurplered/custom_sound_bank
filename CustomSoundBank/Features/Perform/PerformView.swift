@@ -271,15 +271,28 @@ private struct SettingsSheet: View {
                     Text("Use this on-screen keyboard when no MIDI controller is connected. You can also tap sound pads on Live or Samples to preview instruments.")
                 }
 
-                Section("Pro Expansion") {
-                    if store.proExpansionUnlocked {
-                        Label("Pro Gig Pack unlocked", systemImage: "checkmark.seal.fill")
+                Section("Access") {
+                    if store.isSubscribed || store.hasLegacyUnlock {
+                        Label("Monthly access active", systemImage: "checkmark.seal.fill")
                             .foregroundStyle(.green)
-                    } else {
+                    } else if store.isInTrial {
+                        Label("Free trial · full app", systemImage: "clock")
+                        Text("3 days free with every sound, then \(store.monthlyPriceLabel)/month.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                         Button {
                             showProStore = true
                         } label: {
-                            Label("Unlock Pro Gig Pack", systemImage: "star.fill")
+                            Label("Subscribe", systemImage: "star.fill")
+                        }
+                    } else {
+                        Text("Trial ended. Subscribe for \(store.monthlyPriceLabel)/month to keep using the full app.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button {
+                            showProStore = true
+                        } label: {
+                            Label("Subscribe", systemImage: "star.fill")
                         }
                     }
                     Button {

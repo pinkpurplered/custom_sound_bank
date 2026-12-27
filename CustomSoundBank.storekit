@@ -16,17 +16,17 @@
   "products" : [
     {
       "displayPrice" : "4.99",
-      "familyShareable" : true,
-      "internalID" : "675120001",
+      "familyShareable" : false,
+      "internalID" : "675120002",
       "localizations" : [
         {
-          "description" : "One-time unlock. Built-in sounds stay free.",
-          "displayName" : "Pro Gig Pack",
+          "description" : "Keep full access after the 3-day trial.",
+          "displayName" : "Legacy Pro Expansion",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.pinkpurplered.CustomSoundBank.unlock",
-      "referenceName" : "Pro Gig Pack",
+      "productID" : "com.pinkpurplered.CustomSoundBank.pro.expansion",
+      "referenceName" : "Pro Expansion",
       "type" : "NonConsumable"
     }
   ],
@@ -83,7 +83,43 @@
     ]
   },
   "subscriptionGroups" : [
+    {
+      "id" : "22684198",
+      "localizations" : [
 
+      ],
+      "name" : "Full Unlock",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6845128005",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "3 days free with every sound. Then $4.99/month to keep using the full app.",
+              "displayName" : "Full Unlock Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.pinkpurplered.CustomSoundBank.unlock",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Full Unlock Monthly",
+          "subscriptionGroupID" : "22684198",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
   ],
   "version" : {
     "major" : 4,

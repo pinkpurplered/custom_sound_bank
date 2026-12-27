@@ -61,7 +61,7 @@ struct BrowsePadsView: View {
             let categories = Set(filteredBundledPads.map(\.category))
             return PadCategory.allCases.filter { categories.contains($0) }
         }
-        return PadCategory.allCases.filter { !BundledPad.pads(for: $0, proUnlocked: false).isEmpty }
+        return PadCategory.allCases.filter { !BundledPad.pads(for: $0, proUnlocked: true).isEmpty }
     }
 
     var body: some View {
@@ -70,9 +70,7 @@ struct BrowsePadsView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     headerBanner
                     ProExpansionBanner { showProStore = true }
-                    if store.proExpansionUnlocked {
-                        gigPresetsSection
-                    }
+                    gigPresetsSection
                     categoryFilterBar
 
                     UserSoundsSection(previewingID: $previewingID, searchText: searchText)
@@ -105,7 +103,7 @@ struct BrowsePadsView: View {
                 .foregroundStyle(AppTheme.accent)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(BundledPad.freeInstrumentCount) free built-in sounds")
+                Text("\(BundledPad.accessibleCatalog(proUnlocked: true).count) built-in sounds")
                     .font(.subheadline.weight(.semibold))
 
                 Text("Tap to select & preview middle C. Star ★ to pin on Live.")
@@ -161,7 +159,7 @@ struct BrowsePadsView: View {
     }
 
     private func categorySection(_ category: PadCategory) -> some View {
-        let pads = BundledPad.pads(for: category, proUnlocked: false)
+        let pads = BundledPad.pads(for: category, proUnlocked: true)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
                 Image(systemName: category.iconName)
@@ -239,13 +237,8 @@ struct BrowsePadsView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "star.fill")
                         .foregroundStyle(.yellow)
-                    Text("Pro Gig Stacks")
+                    Text("Gig Stacks")
                         .font(.headline)
-                    if !store.proExpansionUnlocked {
-                        Image(systemName: "lock.fill")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
                     Text("\(pads.count)")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -279,25 +272,17 @@ struct BrowsePadsView: View {
     }
 
     private func proPadCard(_ pad: BundledPad) -> some View {
-        let locked = !store.proExpansionUnlocked
-        return SamplePadCard(
+        SamplePadCard(
             title: pad.displayName,
-            subtitle: locked ? "Pro — tap to unlock" : (pad.isLayered ? "Pro Layer" : pad.category.displayName),
-            icon: locked ? "lock.fill" : pad.category.iconName,
+            subtitle: pad.isLayered ? "Layer" : pad.category.displayName,
+            icon: pad.category.iconName,
             color: AppTheme.categoryColor(pad.category),
             isSelected: appModel.isPadSelected(pad),
             isFavorite: appModel.isFavorite(pad: pad),
             isPreviewing: previewingID == pad.id,
-            onFavoriteToggle: {
-                guard !locked else { showProStore = true; return }
-                appModel.toggleFavorite(pad: pad)
-            },
-            onSelect: {
-                if locked { showProStore = true } else { appModel.selectBundledPad(pad) }
-            },
-            onPreview: {
-                if locked { showProStore = true } else { previewBundled(pad) }
-            }
+            onFavoriteToggle: { appModel.toggleFavorite(pad: pad) },
+            onSelect: { appModel.selectBundledPad(pad) },
+            onPreview: { previewBundled(pad) }
         )
     }
 
