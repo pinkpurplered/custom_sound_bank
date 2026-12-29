@@ -131,9 +131,12 @@ struct ProPackStoreView: View {
     }
 
     private var legalFooter: some View {
+        VStack(alignment: .leading, spacing: 12) {
         Text("Payment is charged to your Apple ID at confirmation. The subscription renews each month unless you cancel at least 24 hours before the period ends. Manage or cancel in Settings → Apple ID → Subscriptions.")
             .font(.caption2)
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(.secondary)
+        SubscriptionLegalLinks()
+        }
     }
 }
 
@@ -217,9 +220,24 @@ struct AccessPaywallView: View {
                 Task { await store.restorePurchases() }
             }
             .disabled(store.isRestoring)
+            Text("Full Unlock Monthly renews each month until you cancel in your Apple Account settings.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            SubscriptionLegalLinks()
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppTheme.screenBackground)
+    }
+}
+
+private struct SubscriptionLegalLinks: View {
+    var body: some View {
+        HStack(spacing: 20) {
+            Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+            Link("Privacy Policy", destination: URL(string: "https://github.com/pinkpurplered/custom_sound_bank/blob/main/docs/PRIVACY_POLICY.md")!)
+        }
+        .font(.footnote)
     }
 }
